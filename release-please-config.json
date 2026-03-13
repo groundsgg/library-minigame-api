@@ -1,0 +1,14 @@
+{
+  "release-type": "go",
+  "separate-pull-requests": true,
+  "tag-separator": "@",
+  "include-component-in-tag": true,
+  "packages": {
+    "core": {
+      "package-name": "core"
+    },
+    "paper": {
+      "package-name": "paper"
+    }
+  }
+}
