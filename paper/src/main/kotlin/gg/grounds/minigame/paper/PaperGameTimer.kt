@@ -5,6 +5,17 @@ import java.time.Duration
 import org.bukkit.Bukkit
 import org.bukkit.plugin.java.JavaPlugin
 
+/**
+ * Paper-specific [GameTimer] implementation using the Bukkit scheduler.
+ *
+ * Ticks once per second (every 20 game ticks) and invokes the registered [onTick] handler with the
+ * remaining duration. When the timer reaches zero, it auto-cancels and invokes the [onComplete]
+ * handler.
+ *
+ * @param plugin the owning [JavaPlugin] for scheduler registration
+ * @param name unique timer name within the match
+ * @param duration total countdown duration
+ */
 class PaperGameTimer(
     private val plugin: JavaPlugin,
     override val name: String,

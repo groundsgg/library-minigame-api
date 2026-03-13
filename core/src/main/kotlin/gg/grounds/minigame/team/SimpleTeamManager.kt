@@ -3,6 +3,12 @@ package gg.grounds.minigame.team
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
+/**
+ * Default thread-safe [TeamManager] implementation.
+ *
+ * Uses [ConcurrentHashMap] for team storage, player-team mappings, and elimination tracking.
+ * When a player is assigned to a new team, they are automatically removed from their previous team.
+ */
 class SimpleTeamManager : TeamManager {
     private val teams = ConcurrentHashMap<String, Team>()
     private val playerTeams = ConcurrentHashMap<UUID, String>()

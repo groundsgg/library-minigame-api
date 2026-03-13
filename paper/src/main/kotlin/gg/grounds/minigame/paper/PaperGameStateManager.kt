@@ -12,6 +12,16 @@ import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
 import org.bukkit.plugin.java.JavaPlugin
 
+/**
+ * Paper-specific [GameStateManager] implementation.
+ *
+ * Manages phase transitions by invoking the appropriate exit/entry hooks on the [Minigame] and
+ * publishing [PhaseChangeEvent]s through the minigame's event bus. Timers created via [createTimer]
+ * use the Bukkit scheduler.
+ *
+ * @param plugin the owning [JavaPlugin] for timer scheduling
+ * @param minigame the minigame instance whose lifecycle hooks are invoked
+ */
 class PaperGameStateManager(private val plugin: JavaPlugin, private val minigame: Minigame) :
     GameStateManager {
     override var currentPhase: GamePhase = GamePhase.WAITING

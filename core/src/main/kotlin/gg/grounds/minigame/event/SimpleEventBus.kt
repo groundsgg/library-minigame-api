@@ -2,6 +2,12 @@ package gg.grounds.minigame.event
 
 import kotlin.reflect.KClass
 
+/**
+ * Default [MinigameEventBus] implementation with synchronous, priority-ordered dispatch.
+ *
+ * Subscriptions are stored in a list and filtered at publish time.
+ * Not thread-safe — intended for use on a single thread (e.g. the main server thread).
+ */
 class SimpleEventBus : MinigameEventBus {
     private data class Subscription<T : MinigameEvent>(
         val eventClass: KClass<T>,

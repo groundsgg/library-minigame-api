@@ -5,6 +5,13 @@ import java.util.concurrent.ConcurrentHashMap
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.NamedTextColor
 
+/**
+ * Default thread-safe [Team] implementation backed by a [ConcurrentHashMap]-based set.
+ *
+ * @param id unique identifier for this team
+ * @param name display name for this team
+ * @param color optional team color used for rendering
+ */
 class SimpleTeam(
     override val id: String,
     override val name: String,
