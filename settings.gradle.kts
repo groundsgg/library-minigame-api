@@ -1,6 +1,6 @@
 rootProject.name = "library-minigame-api"
 
-include("core", "paper")
+include("core", "paper", "minestom")
 
 pluginManagement {
     repositories {
