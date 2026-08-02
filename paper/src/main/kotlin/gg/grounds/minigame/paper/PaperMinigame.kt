@@ -37,31 +37,34 @@ abstract class PaperMinigame(val plugin: JavaPlugin) : Minigame() {
     }
 
     /**
-     * Publishes a [PlayerJoinEvent] for the given player. Call from a Bukkit PlayerJoinEvent
-     * listener.
+     * Tracks the player and publishes a [PlayerJoinEvent]. Call from a Bukkit PlayerJoinEvent
+     * listener. Subclasses may override to add additional join logic.
      */
-    fun handlePlayerJoin(playerId: UUID) {
+    open fun handlePlayerJoin(playerId: UUID) {
+        _players.add(playerId)
         eventBus.publish(PlayerJoinEvent(playerId))
     }
 
     /**
-     * Publishes a [PlayerLeaveEvent] for the given player. Call from a Bukkit PlayerQuitEvent
-     * listener.
+     * Removes the player and publishes a [PlayerLeaveEvent]. Call from a Bukkit PlayerQuitEvent
+     * listener. Subclasses may override to add additional leave logic.
      */
-    fun handlePlayerLeave(playerId: UUID) {
+    open fun handlePlayerLeave(playerId: UUID) {
+        _players.remove(playerId)
         eventBus.publish(PlayerLeaveEvent(playerId))
     }
 
     /**
      * Records kill/death stats and publishes a [PlayerDeathEvent].
      *
-     * Call from a Bukkit EntityDeathEvent or PlayerDeathEvent listener.
+     * Call from a Bukkit EntityDeathEvent or PlayerDeathEvent listener. Subclasses may override to
+     * add additional death logic.
      *
      * @param playerId UUID of the player who died
      * @param killerId UUID of the killer, or null for environmental deaths
      * @param cause optional death cause string
      */
-    fun handlePlayerDeath(playerId: UUID, killerId: UUID? = null, cause: String? = null) {
+    open fun handlePlayerDeath(playerId: UUID, killerId: UUID? = null, cause: String? = null) {
         if (killerId != null) {
             stats.trackKill(killerId, playerId)
         } else {

@@ -45,13 +45,15 @@ interface GameTimer {
     fun reset()
 
     /**
-     * Registers a handler called every tick (once per second) with the [remaining] time.
+     * Adds a handler called every tick (once per second) with the [remaining] time.
+     * Multiple handlers may be registered and will be invoked in order.
      * @return this timer for chaining
      */
     fun onTick(handler: (remaining: Duration) -> Unit): GameTimer
 
     /**
-     * Registers a handler called when the timer reaches zero.
+     * Adds a handler called when the timer reaches zero.
+     * Multiple handlers may be registered and will be invoked in order.
      * @return this timer for chaining
      */
     fun onComplete(handler: () -> Unit): GameTimer

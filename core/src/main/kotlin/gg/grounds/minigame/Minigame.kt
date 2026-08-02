@@ -3,6 +3,9 @@ package gg.grounds.minigame
 import gg.grounds.minigame.event.MinigameEventBus
 import gg.grounds.minigame.stats.MatchStatsCollector
 import gg.grounds.minigame.team.TeamManager
+import java.util.Collections
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Abstract base class for all minigames.
@@ -40,20 +43,41 @@ abstract class Minigame {
     /** The competitive variant. Defaults to [GameVariant.CASUAL]. */
     open val variant: GameVariant = GameVariant.CASUAL
 
-    /** Manages phase transitions and timers. */
+    /**
+     * Manages phase transitions and timers.
+     *
+     * Initialized during [gg.grounds.minigame.paper.PaperMinigame.initialize] and must not be
+     * accessed before that call completes.
+     */
     lateinit var stateManager: GameStateManager
         protected set
 
-    /** Manages teams, player assignment, and eliminations. */
+    /**
+     * Manages teams, player assignment, and eliminations.
+     *
+     * Initialized during [gg.grounds.minigame.paper.PaperMinigame.initialize] and must not be
+     * accessed before that call completes.
+     */
     lateinit var teamManager: TeamManager
         protected set
 
-    /** Publish/subscribe event bus for minigame events. */
+    /**
+     * Publish/subscribe event bus for minigame events.
+     *
+     * Initialized during [gg.grounds.minigame.paper.PaperMinigame.initialize] and must not be
+     * accessed before that call completes.
+     */
     lateinit var eventBus: MinigameEventBus
         protected set
 
     /** Collects match statistics locally for batch submission after match end. */
     val stats: MatchStatsCollector = MatchStatsCollector()
+
+    /** Mutable backing set for player tracking. Thread-safe. */
+    protected val _players: MutableSet<UUID> = ConcurrentHashMap.newKeySet()
+
+    /** Read-only view of all players currently in this minigame. */
+    val players: Set<UUID> get() = Collections.unmodifiableSet(_players)
 
     /** Called once when the minigame is first loaded. Set up teams and event subscriptions here. */
     open fun onLoad() {}

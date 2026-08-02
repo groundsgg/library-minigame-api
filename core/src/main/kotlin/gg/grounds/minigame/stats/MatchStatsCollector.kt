@@ -2,6 +2,7 @@ package gg.grounds.minigame.stats
 
 import java.time.Instant
 import java.util.UUID
+import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * A single recorded statistic entry.
@@ -28,7 +29,7 @@ data class StatEntry(
  * in insertion order and can be queried per player.
  */
 class MatchStatsCollector {
-    private val entries = mutableListOf<StatEntry>()
+    private val entries = CopyOnWriteArrayList<StatEntry>()
 
     /** Records a stat entry with the given [type], [playerId], [value], and optional [metadata]. */
     fun record(type: String, playerId: UUID, value: Double = 1.0, metadata: Map<String, String> = emptyMap()) {
