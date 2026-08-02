@@ -1,7 +1,6 @@
 package gg.grounds.minigame.minestom
 
 import gg.grounds.minigame.world.FreezeGuard
-import net.minestom.server.event.Event
 import net.minestom.server.event.EventNode
 import net.minestom.server.event.item.ItemDropEvent
 import net.minestom.server.event.player.PlayerBlockBreakEvent
@@ -9,6 +8,7 @@ import net.minestom.server.event.player.PlayerBlockPlaceEvent
 import net.minestom.server.event.player.PlayerHandAnimationEvent
 import net.minestom.server.event.player.PlayerMoveEvent
 import net.minestom.server.event.player.PlayerUseItemEvent
+import net.minestom.server.event.trait.InstanceEvent
 
 /**
  * Enforces a [FreezeGuard] on Minestom.
@@ -26,9 +26,15 @@ class MinestomFreezeListener(private val guard: FreezeGuard) {
     /**
      * Registers the freeze listeners on [node].
      *
+     * Takes an `EventNode<in InstanceEvent>` so it can be attached to a single instance's node —
+     * every event it listens for is a `PlayerInstanceEvent`. That matters for a server hosting
+     * several rounds at once: a guard installed on the global handler would freeze players in
+     * *other* rounds, because `frozen` is a property of the guard and every non-exempt player fails
+     * `shouldFreeze`.
+     *
      * @return the node, for chaining
      */
-    fun install(node: EventNode<in Event>): EventNode<in Event> {
+    fun install(node: EventNode<in InstanceEvent>): EventNode<in InstanceEvent> {
         node.addListener(PlayerMoveEvent::class.java) { event ->
             if (!guard.shouldFreeze(event.player.uuid)) return@addListener
             val from = event.player.position
