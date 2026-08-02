@@ -2,6 +2,8 @@ package gg.grounds.minigame.event
 
 import gg.grounds.minigame.GamePhase
 import gg.grounds.minigame.generator.Generator
+import gg.grounds.minigame.geometry.GamePoint
+import gg.grounds.minigame.respawn.RespawnDecision
 import gg.grounds.minigame.shop.Shop
 import gg.grounds.minigame.shop.ShopEntry
 import gg.grounds.minigame.spectator.SpectatorReason
@@ -197,6 +199,68 @@ class ShopOpenEvent(
     val shop: Shop,
     val categoryId: String? = null,
 ) : CancellableMinigameEvent()
+
+/**
+ * Published after a purchase has been validated but before the price is taken.
+ *
+ * Cancel to refuse the sale; the player is not charged and receives nothing. This is where
+ * perks alter what a purchase costs or hands over — a listener may mutate [grantedPayload]
+ * to substitute what the player actually receives.
+ *
+ * @property playerId UUID of the buyer
+ * @property entry the shop entry being bought
+ */
+/**
+ * Published when a dead player's fate has been decided but not yet acted on.
+ *
+ * Cancel to take the player off the library's hands entirely: nothing is queued and — this
+ * is the part worth noting — nothing is eliminated either, so a cancelled respawn cannot
+ * silently still end someone's match. The game is then responsible for them.
+ *
+ * @property playerId UUID of the player who died
+ * @property decision what the policy returned
+ */
+class RespawnScheduledEvent(
+    val playerId: UUID,
+    val decision: RespawnDecision,
+) : CancellableMinigameEvent()
+
+/**
+ * Published once per whole second while a player waits to respawn.
+ *
+ * The hook for the "respawning in 3…" title, without every game polling the manager.
+ *
+ * @property playerId UUID of the waiting player
+ * @property remainingTicks ticks left before respawn
+ * @property remainingSeconds the same, rounded up — what you show
+ */
+class RespawnCountdownEvent(
+    val playerId: UUID,
+    val remainingTicks: Long,
+    val remainingSeconds: Int,
+) : MinigameEvent()
+
+/**
+ * Published at the moment of respawn, before the player is moved.
+ *
+ * Cancel to suppress the respawn — the player stays where they are and the queued entry is
+ * gone. Mutate [point] to send them somewhere other than the resolved spawn.
+ *
+ * @property playerId UUID of the respawning player
+ */
+class RespawnEvent(
+    val playerId: UUID,
+    point: GamePoint?,
+) : CancellableMinigameEvent() {
+    /**
+     * Where the player will be put, initially the point the decision or the spawn resolver
+     * produced.
+     *
+     * Null means "leave them where they are" — a game with no fixed spawns, or a resolver
+     * that had no arena to ask.
+     */
+    var point: GamePoint? = point
+}
 
 /**
  * Published after a purchase has been validated but before the price is taken.
