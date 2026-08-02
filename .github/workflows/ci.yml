@@ -27,6 +27,7 @@ jobs:
         project:
           - core
           - paper
+          - minestom
     steps:
       - name: Checkout
         uses: actions/checkout@v6

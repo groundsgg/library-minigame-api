@@ -94,4 +94,60 @@ class SimpleEventBusTest {
         val bus = SimpleEventBus()
         bus.publish(MatchStartEvent())
     }
+
+    @Test
+    fun `same priority handlers are called in FIFO order`() {
+        val bus = SimpleEventBus()
+        val order = mutableListOf<String>()
+
+        bus.on<MatchStartEvent> { order.add("first") }
+        bus.on<MatchStartEvent> { order.add("second") }
+        bus.on<MatchStartEvent> { order.add("third") }
+
+        bus.publish(MatchStartEvent())
+
+        assertEquals(listOf("first", "second", "third"), order)
+    }
+
+    @Test
+    fun `unsubscribe removes handler`() {
+        val bus = SimpleEventBus()
+        var called = false
+
+        val subscription = bus.on<MatchStartEvent> { called = true }
+        subscription.unsubscribe()
+        bus.publish(MatchStartEvent())
+
+        assertTrue(!called)
+    }
+
+    @Test
+    fun `unsubscribe only removes specific handler`() {
+        val bus = SimpleEventBus()
+        val received = mutableListOf<String>()
+
+        bus.on<MatchStartEvent> { received.add("A") }
+        val sub = bus.on<MatchStartEvent> { received.add("B") }
+        bus.on<MatchStartEvent> { received.add("C") }
+
+        sub.unsubscribe()
+        bus.publish(MatchStartEvent())
+
+        assertEquals(listOf("A", "C"), received)
+    }
+
+    @Test
+    fun `double unsubscribe is no-op`() {
+        val bus = SimpleEventBus()
+        var count = 0
+
+        val sub = bus.on<MatchStartEvent> { count++ }
+        bus.on<MatchStartEvent> { count++ }
+
+        sub.unsubscribe()
+        sub.unsubscribe()
+        bus.publish(MatchStartEvent())
+
+        assertEquals(1, count)
+    }
 }

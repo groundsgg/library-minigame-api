@@ -23,8 +23,8 @@ class PaperGameTimer(
 ) : GameTimer {
     private var remainingTicks = duration.seconds * 20L
     private var taskId = -1
-    private var tickHandler: ((Duration) -> Unit)? = null
-    private var completeHandler: (() -> Unit)? = null
+    private val tickHandlers = mutableListOf<(Duration) -> Unit>()
+    private val completeHandlers = mutableListOf<() -> Unit>()
 
     override val remaining: Duration
         get() = Duration.ofMillis(remainingTicks * 50L)
@@ -40,10 +40,10 @@ class PaperGameTimer(
                     plugin,
                     {
                         remainingTicks -= 20L
-                        tickHandler?.invoke(remaining)
+                        tickHandlers.forEach { it(remaining) }
                         if (remainingTicks <= 0) {
                             cancel()
-                            completeHandler?.invoke()
+                            completeHandlers.forEach { it() }
                         }
                     },
                     20L,
@@ -71,12 +71,12 @@ class PaperGameTimer(
     }
 
     override fun onTick(handler: (remaining: Duration) -> Unit): GameTimer {
-        tickHandler = handler
+        tickHandlers.add(handler)
         return this
     }
 
     override fun onComplete(handler: () -> Unit): GameTimer {
-        completeHandler = handler
+        completeHandlers.add(handler)
         return this
     }
 }

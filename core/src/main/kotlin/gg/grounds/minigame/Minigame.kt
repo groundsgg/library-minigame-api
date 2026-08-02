@@ -1,8 +1,17 @@
 package gg.grounds.minigame
 
+import gg.grounds.minigame.arena.Arena
 import gg.grounds.minigame.event.MinigameEventBus
+import gg.grounds.minigame.generator.GeneratorManager
+import gg.grounds.minigame.session.SessionStore
+import gg.grounds.minigame.session.SimpleSessionStore
+import gg.grounds.minigame.spectator.SpectatorManager
 import gg.grounds.minigame.stats.MatchStatsCollector
 import gg.grounds.minigame.team.TeamManager
+import gg.grounds.minigame.world.FreezeGuard
+import java.util.Collections
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Abstract base class for all minigames.
@@ -40,20 +49,74 @@ abstract class Minigame {
     /** The competitive variant. Defaults to [GameVariant.CASUAL]. */
     open val variant: GameVariant = GameVariant.CASUAL
 
-    /** Manages phase transitions and timers. */
+    /**
+     * Manages phase transitions and timers.
+     *
+     * Initialized during [gg.grounds.minigame.paper.PaperMinigame.initialize] and must not be
+     * accessed before that call completes.
+     */
     lateinit var stateManager: GameStateManager
         protected set
 
-    /** Manages teams, player assignment, and eliminations. */
+    /**
+     * Manages teams, player assignment, and eliminations.
+     *
+     * Initialized during [gg.grounds.minigame.paper.PaperMinigame.initialize] and must not be
+     * accessed before that call completes.
+     */
     lateinit var teamManager: TeamManager
         protected set
 
-    /** Publish/subscribe event bus for minigame events. */
+    /**
+     * Publish/subscribe event bus for minigame events.
+     *
+     * Initialized during [gg.grounds.minigame.paper.PaperMinigame.initialize] and must not be
+     * accessed before that call completes.
+     */
     lateinit var eventBus: MinigameEventBus
+        protected set
+
+    /**
+     * Tracks who is watching rather than playing.
+     *
+     * Initialized during the binding's `initialize` call and must not be accessed before
+     * that call completes.
+     */
+    lateinit var spectators: SpectatorManager
+        protected set
+
+    /**
+     * Owns the match's resource generators. The binding ticks it once per server tick.
+     *
+     * Initialized during the binding's `initialize` call and must not be accessed before
+     * that call completes.
+     */
+    lateinit var generators: GeneratorManager
         protected set
 
     /** Collects match statistics locally for batch submission after match end. */
     val stats: MatchStatsCollector = MatchStatsCollector()
+
+    /** Per-player scratch state for the duration of the match. */
+    val sessions: SessionStore = SimpleSessionStore()
+
+    /** Holds players still during countdowns and resets. */
+    val freeze: FreezeGuard = FreezeGuard()
+
+    /**
+     * The map this round is being played on, or null before one has been chosen.
+     *
+     * Set it once the arena for the round is known — usually in [onStartingPhase], after
+     * map voting or matchmaker allocation has resolved. Everything that needs coordinates
+     * (team spawns, generator placement, boundary checks) reads it from here.
+     */
+    var arena: Arena? = null
+
+    /** Mutable backing set for player tracking. Thread-safe. */
+    protected val _players: MutableSet<UUID> = ConcurrentHashMap.newKeySet()
+
+    /** Read-only view of all players currently in this minigame. */
+    val players: Set<UUID> get() = Collections.unmodifiableSet(_players)
 
     /** Called once when the minigame is first loaded. Set up teams and event subscriptions here. */
     open fun onLoad() {}
