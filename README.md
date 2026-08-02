@@ -21,9 +21,9 @@ its engine does best. A game written against `core` moves between them.
 
 ```
 core/       phases · timers · teams · events · spectators · sessions
-            arenas · generators · shops · stats · freeze state
-paper/      Minigame binding + spectator, block tracking, freeze, sidebar
-minestom/   the same four, on Minestom
+            arenas · generators · shops · respawns · stats · freeze state
+paper/      Minigame binding + spectator, respawn, block tracking, freeze, sidebar
+minestom/   the same five, on Minestom
 ```
 
 ## Starting a game
@@ -81,8 +81,74 @@ map.isInside(playerPoint)      // boundary check
 ```
 
 Coordinates are `GamePoint`, not `Location` or `Pos`, so one arena definition drives both
-engines. The bindings convert at their own edge. There is no config-format dependency —
-point your existing YAML, JSON or database loader at `ArenaBuilder`.
+engines. The bindings convert at their own edge.
+
+### Loading them
+
+`core` has no configuration-format dependency, so `ArenaCodec` speaks plain maps and lists
+— the shape every config library already produces.
+
+```kotlin
+val data = YamlConfiguration.loadConfiguration(file).getValues(true)
+val map = ArenaCodec.decode("bw-4-2-flare", data)
+
+// and back, for an in-game setup command
+config.createSection("arena", ArenaCodec.encode(map))
+```
+
+```yaml
+displayName: Flare
+world: bw-4-2-flare
+bounds: { type: column, center: "0;64;0", radius: 100 }
+groups:
+  team:red: ["10.5;64;10.5;90;0"]
+  objective:red: ["12;64;10"]
+  generator:gold: ["20;64;20", "-20;64;-20"]
+```
+
+Points may be written as `"x;y;z"`, `"x;y;z;yaw;pitch"`, `[x, y, z]` or
+`{x:, y:, z:, yaw:, pitch:}`, so an existing map file usually needs no rewriting. Errors
+name their path (`groups.team:red[1]`) rather than saying "invalid point" against a file
+with two hundred of them.
+
+Arena attributes are deliberately outside the codec: `AttributeKey` is identity-compared
+and typed, neither of which survives a round trip. Set them after decoding.
+
+## Respawning
+
+The death-to-respawn loop, which is the core cycle of almost every mode. A game calls
+`requestRespawn` on death and stops thinking about it.
+
+```kotlin
+respawns.policy = RespawnPolicy.conditional(delayTicks = 100) { playerId ->
+    teamManager.getPlayerTeam(playerId)?.attributes?.get(OBJECTIVE_ALIVE) == true
+}
+
+override fun handlePlayerDeath(playerId: UUID, killerId: UUID?, cause: String?) {
+    super.handlePlayerDeath(playerId, killerId, cause)
+    respawns.requestRespawn(playerId)     // respawn, or eliminate — the policy decides
+}
+```
+
+`RespawnPolicy.after(ticks)`, `.never()` (the default) and `.conditional(ticks) { … }`
+cover most modes; anything else is a lambda over what your game already knows.
+
+An `Eliminate` decision marks the player eliminated *and* moves them to spectating, if the
+manager was given a team manager and a spectator manager — the coupling every elimination
+mode wants, opt-in rather than assumed.
+
+Where a player lands comes from the decision, or failing that from `teamSpawnFor`, which
+reads the arena's `team:<id>` group. Teams with several spawns hand them out by the
+player's stable position in the team, so four players land on four pads.
+
+```kotlin
+PaperRespawnBinding.install(eventBus, world, spectators)
+```
+
+That binding does the moving: it takes the player out of spectating, restores health,
+hunger, fire and fall distance, and teleports — in that order, so a player respawning out
+of a void cannot die again inside their own respawn. `RespawnCountdownEvent` fires once
+per second for the "respawning in 3…" title.
 
 ## Spectators
 

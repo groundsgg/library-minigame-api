@@ -3,6 +3,8 @@ package gg.grounds.minigame
 import gg.grounds.minigame.arena.Arena
 import gg.grounds.minigame.event.MinigameEventBus
 import gg.grounds.minigame.generator.GeneratorManager
+import gg.grounds.minigame.geometry.GamePoint
+import gg.grounds.minigame.respawn.RespawnManager
 import gg.grounds.minigame.session.SessionStore
 import gg.grounds.minigame.session.SimpleSessionStore
 import gg.grounds.minigame.spectator.SpectatorManager
@@ -94,6 +96,18 @@ abstract class Minigame {
     lateinit var generators: GeneratorManager
         protected set
 
+    /**
+     * Runs the death-to-respawn loop. The binding ticks it once per server tick.
+     *
+     * Defaults to [gg.grounds.minigame.respawn.RespawnPolicy.never] — set
+     * `respawns.policy` in [onLoad] for a mode where death is not the end.
+     *
+     * Initialized during the binding's `initialize` call and must not be accessed before
+     * that call completes.
+     */
+    lateinit var respawns: RespawnManager
+        protected set
+
     /** Collects match statistics locally for batch submission after match end. */
     val stats: MatchStatsCollector = MatchStatsCollector()
 
@@ -117,6 +131,28 @@ abstract class Minigame {
 
     /** Read-only view of all players currently in this minigame. */
     val players: Set<UUID> get() = Collections.unmodifiableSet(_players)
+
+    /**
+     * Returns where [playerId] should spawn: a point from their team's group in the
+     * current [arena].
+     *
+     * This is what [respawns] uses by default to resolve a respawn that did not name a
+     * point. When a team has several spawns they are handed out by the player's stable
+     * position within the team, so a four-player team lands on four different pads instead
+     * of stacking on one — deterministically, which keeps a round reproducible.
+     *
+     * @return the spawn, or null if there is no arena, no team, or the arena does not
+     *   place that team
+     */
+    fun teamSpawnFor(playerId: UUID): GamePoint? {
+        val currentArena = arena ?: return null
+        val team = teamManager.getPlayerTeam(playerId) ?: return null
+        val spawns = currentArena.teamSpawns(team.id)
+        if (spawns.isEmpty()) return null
+
+        val index = team.getPlayers().sorted().indexOf(playerId)
+        return spawns[if (index < 0) 0 else index % spawns.size]
+    }
 
     /** Called once when the minigame is first loaded. Set up teams and event subscriptions here. */
     open fun onLoad() {}

@@ -7,6 +7,7 @@ import gg.grounds.minigame.event.PlayerJoinEvent
 import gg.grounds.minigame.event.PlayerLeaveEvent
 import gg.grounds.minigame.event.SimpleEventBus
 import gg.grounds.minigame.generator.SimpleGeneratorManager
+import gg.grounds.minigame.respawn.SimpleRespawnManager
 import gg.grounds.minigame.spectator.SimpleSpectatorManager
 import gg.grounds.minigame.team.SimpleTeamManager
 import java.util.UUID
@@ -41,10 +42,26 @@ abstract class PaperMinigame(val plugin: JavaPlugin) : Minigame() {
         teamManager = SimpleTeamManager(eventBus)
         spectators = SimpleSpectatorManager(eventBus)
         generators = SimpleGeneratorManager(eventBus)
+        respawns =
+            SimpleRespawnManager(
+                eventBus = eventBus,
+                teamManager = teamManager,
+                spectators = spectators,
+                spawnResolver = ::teamSpawnFor,
+            )
         stateManager = PaperGameStateManager(plugin, this)
 
         generatorTask =
-            Bukkit.getScheduler().runTaskTimer(plugin, Runnable { generators.tick() }, 1L, 1L)
+            Bukkit.getScheduler()
+                .runTaskTimer(
+                    plugin,
+                    Runnable {
+                        generators.tick()
+                        respawns.tick()
+                    },
+                    1L,
+                    1L,
+                )
 
         onLoad()
         stateManager.transitionTo(GamePhase.WAITING)
@@ -101,6 +118,7 @@ abstract class PaperMinigame(val plugin: JavaPlugin) : Minigame() {
         generatorTask?.cancel()
         generatorTask = null
         generators.clear()
+        respawns.clear()
         sessions.clearAll()
         freeze.unfreeze()
         eventBus.clear()
