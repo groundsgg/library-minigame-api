@@ -6,10 +6,14 @@ import gg.grounds.minigame.event.PlayerDeathEvent
 import gg.grounds.minigame.event.PlayerJoinEvent
 import gg.grounds.minigame.event.PlayerLeaveEvent
 import gg.grounds.minigame.event.SimpleEventBus
+import gg.grounds.minigame.generator.SimpleGeneratorManager
+import gg.grounds.minigame.spectator.SimpleSpectatorManager
 import gg.grounds.minigame.team.SimpleTeamManager
 import java.util.UUID
 import net.minestom.server.MinecraftServer
 import net.minestom.server.timer.Scheduler
+import net.minestom.server.timer.Task
+import net.minestom.server.timer.TaskSchedule
 
 /**
  * Minestom-specific [Minigame] implementation that bridges Minestom into the minigame event system.
@@ -30,15 +34,30 @@ import net.minestom.server.timer.Scheduler
  */
 abstract class MinestomMinigame(val scheduler: Scheduler = MinecraftServer.getSchedulerManager()) :
     Minigame() {
+    private var generatorTask: Task? = null
+
     /**
      * Initializes all managers and transitions the game to [GamePhase.WAITING].
+     *
+     * Also starts the per-tick task that drives [generators]. The task runs for the lifetime of the
+     * minigame and does nothing while no generator is running, so there is no need to start or stop
+     * it around phases.
      *
      * Must be called once during startup before any player events are handled.
      */
     fun initialize() {
         eventBus = SimpleEventBus()
-        teamManager = SimpleTeamManager()
+        teamManager = SimpleTeamManager(eventBus)
+        spectators = SimpleSpectatorManager(eventBus)
+        generators = SimpleGeneratorManager(eventBus)
         stateManager = MinestomGameStateManager(scheduler, this)
+
+        generatorTask =
+            scheduler.scheduleTask(
+                { generators.tick() },
+                TaskSchedule.tick(1),
+                TaskSchedule.tick(1),
+            )
 
         onLoad()
         stateManager.transitionTo(GamePhase.WAITING)
@@ -61,6 +80,9 @@ abstract class MinestomMinigame(val scheduler: Scheduler = MinecraftServer.getSc
     open fun handlePlayerLeave(playerId: UUID) {
         _players.remove(playerId)
         eventBus.publish(PlayerLeaveEvent(playerId))
+        // After the event, so listeners can still read the leaving player's session.
+        sessions.clear(playerId)
+        freeze.unexempt(playerId)
     }
 
     /**
@@ -83,11 +105,17 @@ abstract class MinestomMinigame(val scheduler: Scheduler = MinecraftServer.getSc
     }
 
     /**
-     * Transitions to [GamePhase.SHUTDOWN], calls [onDisable], and clears all event subscriptions.
+     * Transitions to [GamePhase.SHUTDOWN], calls [onDisable], and releases everything the match
+     * held: the generator tick task, generators, sessions and event subscriptions.
      */
     fun shutdown() {
         stateManager.transitionTo(GamePhase.SHUTDOWN)
         onDisable()
+        generatorTask?.cancel()
+        generatorTask = null
+        generators.clear()
+        sessions.clearAll()
+        freeze.unfreeze()
         eventBus.clear()
     }
 }
