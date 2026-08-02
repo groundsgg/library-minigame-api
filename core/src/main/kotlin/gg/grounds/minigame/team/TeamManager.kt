@@ -15,9 +15,11 @@ import java.util.UUID
 interface TeamManager {
     /**
      * Creates a new team with the given [id], [name], and optional [color].
+     *
+     * @param maxSize how many players fit, or 0 for no limit
      * @return the created team
      */
-    fun createTeam(id: String, name: String, color: TeamColor? = null): Team
+    fun createTeam(id: String, name: String, color: TeamColor? = null, maxSize: Int = 0): Team
 
     /** Returns the team with the given [id], or null if not found. */
     fun getTeam(id: String): Team?
@@ -43,9 +45,38 @@ interface TeamManager {
     /**
      * Marks a player as eliminated. Eliminated players remain in their team
      * but are excluded from [getAlivePlayers].
+     *
+     * Publishes [gg.grounds.minigame.event.PlayerEliminateEvent], and
+     * [gg.grounds.minigame.event.TeamEliminateEvent] if this was the last player their
+     * team had left.
      */
     fun eliminatePlayer(playerId: UUID)
 
     /** Returns true if the given player has been eliminated. */
     fun isEliminated(playerId: UUID): Boolean
+
+    /** Clears every elimination, returning all assigned players to the running. */
+    fun resetEliminations()
+
+    /** Returns every team that has at least one player assigned, eliminated or not. */
+    fun getTeamsWithPlayers(): List<Team>
+
+    /**
+     * Returns every team that still has at least one player in the running.
+     *
+     * This is the win condition for most team modes: one alive team left means the match
+     * is over. A team whose players all disconnected is not alive — it has no players at
+     * all — so quitting cannot stall a round.
+     */
+    fun getAliveTeams(): List<Team>
+
+    /** Returns true if [team] has players but none of them are still in the running. */
+    fun isTeamEliminated(team: Team): Boolean
+
+    /**
+     * Returns the team best suited to take another player: the emptiest one with room.
+     *
+     * @return the team, or null if every team is full
+     */
+    fun findAvailableTeam(): Team?
 }
