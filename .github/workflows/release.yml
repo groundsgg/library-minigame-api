@@ -16,7 +16,17 @@ concurrency:
 
 jobs:
   publish:
-    runs-on: blacksmith-2vcpu-ubuntu-2404-arm
+    # Self-hosted ARC runner on hbr1, addressed by this repository's own name.
+    # Public repos keep a GitHub-hosted runner -- a fork PR would otherwise run
+    # arbitrary code on hbr1, which also hosts production containers -- and
+    # Blacksmith stays as the last branch because `repository` is not in every
+    # event payload, where an empty label would match no runner and the job
+    # would queue until cancelled.
+    runs-on: >-
+      ${{ (github.event.repository.visibility == 'public'
+            && 'ubuntu-24.04-arm')
+          || github.event.repository.name
+          || 'blacksmith-2vcpu-ubuntu-2404-arm' }}
     timeout-minutes: 30
     steps:
       - name: Checkout
