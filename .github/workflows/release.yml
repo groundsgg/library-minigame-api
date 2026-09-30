@@ -39,7 +39,7 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "25"
-          cache: "gradle"
+          cache: "${{ runner.environment == 'github-hosted' && 'gradle' || '' }}"
 
       - name: Extract package and version from tag
         id: tag_info
