@@ -49,7 +49,7 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "25"
-          cache: "gradle"
+          cache: "${{ runner.environment == 'github-hosted' && 'gradle' || '' }}"
 
       - name: 🔍 Detect changes
         uses: tj-actions/changed-files@v47
