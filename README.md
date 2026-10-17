@@ -263,6 +263,41 @@ sidebar.show(playerId)
 The Minestom equivalents are `MinestomBlockTracker`, `MinestomFreezeListener` and
 `MinestomSidebar`, installed on an `EventNode` instead of registered as listeners.
 
+### The Grounds sidebar (Minestom)
+
+`GroundsSidebar` is the frame every game and the lobby share. The game fills the middle;
+the frame draws the rest in the Grounds palette.
+
+```
+SurvivalGames      accent-deep, bold
+                   blank
+Map Ruins          your lines: label faint, value in the body colour
+Kills 3
+                   blank
+grounds.gg         accent-deep
+```
+
+```kotlin
+// one per player, so values and translations can differ between players
+val sidebar = GroundsSidebar.create(player, "SurvivalGames")
+
+sidebar.setLines(
+    listOf(
+        GroundsSidebar.row("Map", map.displayName),
+        GroundsSidebar.row(messages.render(KILLS, player), Component.text(kills)),
+        Component.empty(),                       // a blank line of your own
+        Component.text("Deathmatch in 2:00"),
+    )
+)
+// or, for rows only
+sidebar.setRows(listOf(Component.text("Kills") to Component.text(kills)))
+
+sidebar.close() // on leave
+```
+
+Call `setLines` as often as you like: lines keep their ids and only changed lines are
+sent, so nothing flickers. Score numbers are hidden. A game has 12 lines to fill.
+
 ## Events
 
 `MinigameEventBus` dispatches synchronously in priority order. `subscribe` returns a
