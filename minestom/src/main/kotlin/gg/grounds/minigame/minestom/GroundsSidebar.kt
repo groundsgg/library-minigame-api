@@ -11,7 +11,7 @@ import net.minestom.server.scoreboard.Sidebar as MinestomNativeSidebar
  *
  * ```
  * SurvivalGames        <- title, accent-deep bold
- *                      <- blank
+ * #3f9a1c2e            <- match short id, faint; blank without a match
  * Map Ruins            <- the game's lines
  * Kills 3
  *                      <- blank
@@ -22,6 +22,10 @@ import net.minestom.server.scoreboard.Sidebar as MinestomNativeSidebar
  * scoreboard mechanics: score numbers are hidden, and every line keeps the same id for as long as
  * it exists, so [setLines] only sends packets for lines whose text actually changed and nothing
  * flickers.
+ *
+ * The line under the title carries the match's short id, the first 8 characters of its match id.
+ * service-match keeps it unique, so a player can read it off for a report, and prism and the map
+ * page resolve it to the match.
  *
  * One instance per player, because Minestom's sidebar shows the same lines to all of its viewers.
  * That is what lets values and translations differ between players: render each player's lines in
@@ -46,6 +50,18 @@ class GroundsSidebar internal constructor(title: Component) {
             if (closed || value == field) return
             field = value
             native.setTitle(frameTitle(value))
+        }
+
+    /**
+     * The match this sidebar belongs to, as service-match issued it; the line under the title shows
+     * its short id. Null leaves that line blank, e.g. in the lobby.
+     */
+    var matchId: String? = null
+        @Synchronized
+        set(value) {
+            if (closed || value == field) return
+            field = value
+            native.updateLineContent(PAD_TOP_ID, matchIdLine(value))
         }
 
     /** The game's lines currently shown, top to bottom, as they were passed in. */
@@ -132,6 +148,9 @@ class GroundsSidebar internal constructor(title: Component) {
 
         private val FOOTER: Component = Component.text("grounds.gg", ACCENT_DEEP)
 
+        /** How many leading characters of a match id make its short id, as service-match has it. */
+        internal const val SHORT_ID_LENGTH = 8
+
         /** Creates a frame titled [title] and shows it to [player]. */
         @JvmStatic
         fun create(player: Player, title: Component): GroundsSidebar =
@@ -141,6 +160,19 @@ class GroundsSidebar internal constructor(title: Component) {
         @JvmStatic
         fun create(player: Player, title: String): GroundsSidebar =
             create(player, Component.text(title))
+
+        /** Creates a frame titled [title] for the match [matchId] and shows it to [player]. */
+        @JvmStatic
+        fun create(player: Player, title: Component, matchId: String): GroundsSidebar =
+            GroundsSidebar(title).also {
+                it.matchId = matchId
+                it.show(player)
+            }
+
+        /** Creates a frame titled [title] for the match [matchId] and shows it to [player]. */
+        @JvmStatic
+        fun create(player: Player, title: String, matchId: String): GroundsSidebar =
+            create(player, Component.text(title), matchId)
 
         /**
          * One `label value` line: the label in the faint colour, the value in the body colour.
@@ -165,6 +197,10 @@ class GroundsSidebar internal constructor(title: Component) {
 
         private fun frameTitle(title: Component): Component =
             Component.textOfChildren(title).color(ACCENT_DEEP).decorate(TextDecoration.BOLD)
+
+        internal fun matchIdLine(matchId: String?): Component =
+            if (matchId == null) Component.empty()
+            else Component.text("#" + matchId.take(SHORT_ID_LENGTH), TEXT_FAINT)
 
         private fun body(text: Component): Component = Component.textOfChildren(text).color(TEXT)
 

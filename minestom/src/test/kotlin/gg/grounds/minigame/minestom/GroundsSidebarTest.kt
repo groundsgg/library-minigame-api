@@ -34,6 +34,23 @@ class GroundsSidebarTest {
     }
 
     @Test
+    fun `the line under the title shows the match short id in the faint colour`() {
+        val sidebar = GroundsSidebar(Component.text("Game"))
+        assertEquals(Component.empty(), sidebar.native.getLine(GroundsSidebar.PAD_TOP_ID)!!.content)
+
+        sidebar.matchId = "3f9a1c2e-0b7d-4c1a-9e2f-5d6c7b8a9f01"
+
+        assertEquals(
+            Component.text("#3f9a1c2e", GroundsSidebar.TEXT_FAINT),
+            sidebar.native.getLine(GroundsSidebar.PAD_TOP_ID)!!.content,
+        )
+        assertEquals(GroundsSidebar.PAD_TOP_ID, sidebar.ids().first())
+
+        sidebar.matchId = null
+        assertEquals(Component.empty(), sidebar.native.getLine(GroundsSidebar.PAD_TOP_ID)!!.content)
+    }
+
+    @Test
     fun `the title is the game name in accent-deep bold`() {
         val sidebar = GroundsSidebar(Component.text("SurvivalGames"))
 
