@@ -16,19 +16,23 @@ concurrency:
 
 jobs:
   publish:
-    # Self-hosted ARC runner on hbr1, addressed by this repository's own name.
-    # Public repos keep a GitHub-hosted runner -- a fork PR would otherwise run
-    # arbitrary code on hbr1, which also hosts production containers -- and
-    # Blacksmith stays as the last branch because `repository` is not in every
-    # event payload, where an empty label would match no runner and the job
-    # would queue until cancelled.
+    # Private repos run on RunsOn, an ephemeral spot instance (m8a, m7a or m8i) in our AWS
+    # account (eu-central-1). Public repos keep a GitHub-hosted runner -- a fork
+    # PR would otherwise run arbitrary code on our infrastructure -- and the
+    # last branch catches event payloads without `repository`.
     runs-on: >-
       ${{ (github.event.repository.visibility == 'public'
             && 'ubuntu-24.04-arm')
-          || (github.event.repository.name && 'grounds-runners')
+          || (github.event.repository.name
+              && format('runs-on={0}/cpu=4/ram=16/family=m8a+m7a+m8i/spot=capacity-optimized/image=ubuntu24-full-x64/extras=s3-cache', github.run_id))
           || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
+      # RunsOn (AWS) runners: routes the Actions cache to RunsOn's S3-backed
+      # Magic Cache. Needs `extras=s3-cache` in the runner label.
+      - name: Enable RunsOn Magic Cache
+        if: startsWith(runner.name, 'runs-on--')
+        uses: runs-on/action@v2
       - name: Checkout
         uses: actions/checkout@v6
         with:
@@ -39,7 +43,7 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "25"
-          cache: "${{ runner.environment == 'github-hosted' && 'gradle' || '' }}"
+          cache: "${{ (runner.environment == 'github-hosted' || startsWith(runner.name, 'runs-on--')) && 'gradle' || '' }}"
 
       - name: Extract package and version from tag
         id: tag_info
