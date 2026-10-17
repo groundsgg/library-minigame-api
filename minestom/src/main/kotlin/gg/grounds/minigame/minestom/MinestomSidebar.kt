@@ -26,7 +26,7 @@ class MinestomSidebar(
     private val playerLookup: (UUID) -> Player?,
     initialTitle: Component = Component.empty(),
 ) : Sidebar {
-    private val native = MinestomNativeSidebar(initialTitle)
+    internal val native = MinestomNativeSidebar(initialTitle)
     private val contents = ConcurrentHashMap<Int, Component>()
     private val viewers = ConcurrentHashMap.newKeySet<UUID>()
     private var closed = false
@@ -48,8 +48,16 @@ class MinestomSidebar(
 
         val id = lineId(index)
         if (contents.put(index, text) == null) {
-            // Higher score sorts higher, so index 0 must score most.
-            native.createLine(MinestomNativeSidebar.ScoreboardLine(id, text, MAX_LINES - index))
+            // Higher score sorts higher, so index 0 must score most. blank(): vanilla otherwise
+            // paints each score as a red number down the right-hand edge.
+            native.createLine(
+                MinestomNativeSidebar.ScoreboardLine(
+                    id,
+                    text,
+                    MAX_LINES - index,
+                    MinestomNativeSidebar.NumberFormat.blank(),
+                )
+            )
         } else {
             native.updateLineContent(id, text)
         }
