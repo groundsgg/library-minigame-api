@@ -112,7 +112,7 @@ class GroundsBossBarTest {
     fun `the bar is text only and only renames when the segments change`() {
         val bossBar = GroundsBossBar(listOf(Segment("Bonbonsuche")))
         assertEquals(0f, bossBar.bar.progress())
-        assertEquals(BossBar.Color.WHITE, bossBar.bar.color())
+        assertEquals(BossBar.Color.PINK, bossBar.bar.color())
         assertEquals(BossBar.Overlay.PROGRESS, bossBar.bar.overlay())
 
         val name = bossBar.bar.name()

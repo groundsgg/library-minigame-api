@@ -15,14 +15,15 @@ import net.minestom.server.entity.Player
  * [ Bonbonsuche ] [ 0/5 gefunden ]
  * ```
  *
- * The resource pack makes the bar itself transparent, so only the name shows. Each pill is drawn
- * from the `grounds:hud` font's cap and middle slices, tinted stone.deep, with the segment's text
- * centred on top in the default font. Sizing the pill needs the text's width, which is why segments
- * are plain strings rather than components: render translations to a string first.
+ * The bar is pink, the colour the resource pack reserves for titles and draws transparent, so only
+ * the name shows. Each pill is drawn from the `grounds:hud` font's cap and middle slices, tinted
+ * stone.deep, with the segment's text centred on top in the default font. Sizing the pill needs the
+ * text's width, which is why segments are plain strings rather than components: render translations
+ * to a string first.
  */
 class GroundsBossBar internal constructor(segments: List<Segment>) {
     internal val bar: BossBar =
-        BossBar.bossBar(render(segments), 0f, BossBar.Color.WHITE, BossBar.Overlay.PROGRESS)
+        BossBar.bossBar(render(segments), 0f, BossBar.Color.PINK, BossBar.Overlay.PROGRESS)
     private var viewer: Player? = null
     private var closed = false
 
