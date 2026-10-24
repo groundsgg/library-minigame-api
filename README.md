@@ -265,17 +265,21 @@ The Minestom equivalents are `MinestomBlockTracker`, `MinestomFreezeListener` an
 
 ### The Grounds sidebar (Minestom)
 
-`GroundsSidebar` is the frame every game and the lobby share. The game fills the middle;
-the frame draws the rest in the Grounds palette.
+`GroundsSidebar` is the frame every game and the lobby share. The game fills the body;
+the frame draws the rest in the Grounds Minecraft Mini-CD colours.
 
 ```
-SurvivalGames      accent-deep, bold
+[G] grounds.gg     sidebar title: signet and wordmark, gold.primary bold
                    blank
-Map Ruins          your lines: label faint, value in the body colour
+SurvivalGames      the title, text.primary unless it has a colour; omitted when empty
+#3f9a1c2e          match short id, text.secondary; omitted without a match
+Map Ruins          your lines: label text.secondary, value text.primary
 Kills 3
-                   blank
-grounds.gg         accent-deep
 ```
+
+The G signet shows once plugin-chat has confirmed the player's resource pack
+(`grounds:chat-font-ready`); until then the header is the wordmark alone. For the lobby,
+`GroundsSidebar.create(player, null as Component?)` gives the header and your lines only.
 
 ```kotlin
 // one per player, so values and translations can differ between players
