@@ -1,4 +1,5 @@
 {
+  "bootstrap-sha": "685d2f0be9269fbaa7b66e708b2c0438cd868b8c",
   "release-type": "go",
   "separate-pull-requests": false,
   "tag-separator": "@",
@@ -7,7 +8,11 @@
     {
       "type": "linked-versions",
       "groupName": "library-minigame-api",
-      "components": ["core", "paper", "minestom"]
+      "components": [
+        "core",
+        "paper",
+        "minestom"
+      ]
     }
   ],
   "packages": {
