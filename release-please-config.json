@@ -1,14 +1,24 @@
 {
   "release-type": "go",
-  "separate-pull-requests": true,
+  "separate-pull-requests": false,
   "tag-separator": "@",
   "include-component-in-tag": true,
+  "plugins": [
+    {
+      "type": "linked-versions",
+      "groupName": "library-minigame-api",
+      "components": ["core", "paper", "minestom"]
+    }
+  ],
   "packages": {
     "core": {
       "package-name": "core"
     },
     "paper": {
       "package-name": "paper"
+    },
+    "minestom": {
+      "package-name": "minestom"
     }
   }
 }
