@@ -9,10 +9,10 @@ import net.kyori.adventure.text.format.TextDecoration
 
 /** Advances shared with grounds:sidebar/tab; unsupported components use a bounded text fallback. */
 internal object SidebarFontLayout {
-    const val WIDTH = 134 // Minecraft adds four native background pixels: 138px total.
+    const val WIDTH = 106 // Minecraft adds four native background pixels: 110px total.
     const val TEXT_INSET = 11
     const val FALLBACK_WIDTH =
-        132 // 33 vanilla spaces; no pack-specific glyphs before confirmation.
+        104 // 26 vanilla spaces; no pack-specific glyphs before confirmation.
     private const val ELLIPSIS_ADVANCE = 8
     val FONT: Key = Key.key("grounds", "sidebar")
     private val DEFAULT = Key.key("minecraft", "default")
@@ -173,12 +173,14 @@ internal object SidebarFontLayout {
         return Component.empty().append(space(left)).append(fitted).append(space(WIDTH - left - w))
     }
 
-    fun header(caption: Component): Component =
-        Component.empty()
-            .append(space(22))
+    fun header(caption: Component): Component {
+        val capLeft = (WIDTH - 90) / 2
+        return Component.empty()
+            .append(space(capLeft))
             .append(glyph('\uE300'))
             .append(space(-82))
             .append(glyph('\uE302'))
-            .append(space(-104))
+            .append(space(-(capLeft + 82)))
             .append(centered(caption))
+    }
 }

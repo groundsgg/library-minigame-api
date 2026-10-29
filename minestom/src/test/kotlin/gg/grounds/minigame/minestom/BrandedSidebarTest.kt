@@ -100,12 +100,12 @@ class BrandedSidebarTest {
             )
         )
         assertEquals(
-            132,
+            104,
             SidebarFontLayout.width(sidebar.native.getLine("grounds-branded-0")!!.content),
         )
-        assertTrue(SidebarFontLayout.width(sidebar.native.title) <= 132)
+        assertTrue(SidebarFontLayout.width(sidebar.native.title) <= 104)
         sidebar.native.lines.forEach {
-            assertTrue(SidebarFontLayout.width(it.content) <= 132)
+            assertTrue(SidebarFontLayout.width(it.content) <= 104)
             assertFalse(text(it.content).any { char -> char.code in 0xE000..0xF8FF })
         }
     }
@@ -114,7 +114,7 @@ class BrandedSidebarTest {
     fun `long translated content cannot expand the fixed width budget`() {
         val sidebar = BrandedSidebar { true }
         sidebar.render(presentation("W".repeat(100)))
-        sidebar.native.lines.forEach { assertEquals(134, SidebarFontLayout.width(it.content)) }
-        assertEquals(134, SidebarFontLayout.width(sidebar.native.title))
+        sidebar.native.lines.forEach { assertEquals(106, SidebarFontLayout.width(it.content)) }
+        assertEquals(106, SidebarFontLayout.width(sidebar.native.title))
     }
 }

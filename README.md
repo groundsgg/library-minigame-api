@@ -310,9 +310,9 @@ frame without changing `GroundsSidebar` or its game/match identifiers. Render a
 `close()` removes the viewer and is safe to repeat.
 
 The frame has thirteen stable rows. Confirmed `grounds:sidebar` assets provide the
-logo cap and one-pixel bars on a 138px native panel. The callback must reflect a
+logo cap and one-pixel bars on a 110px native panel. The callback must reflect a
 successful load of the new font pack, not older chat-font readiness. Without it,
-bounded default-font text and a vanilla-space anchor give a stable 136px panel
+bounded default-font text and a vanilla-space anchor give a stable 108px panel
 without new PUA characters. Null values show `—`; overlong components are fitted.
 Data fetching, permissions and discovery belong to the consumer.
 

@@ -27,7 +27,7 @@ class BrandedSidebar internal constructor(private val fontReady: () -> Boolean) 
         // The confirmed layout uses 11 rows; its matching platform shader trims the blank tail.
         val lines =
             MutableList<Component>(13) {
-                if (ready) SidebarFontLayout.space(134) else Component.empty()
+                if (ready) SidebarFontLayout.space(SidebarFontLayout.WIDTH) else Component.empty()
             }
         if (!ready) lines[0] = Component.text(" ".repeat(SidebarFontLayout.FALLBACK_WIDTH / 4))
         presentation.sections.forEachIndexed { i, section ->
