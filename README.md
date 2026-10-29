@@ -302,6 +302,20 @@ sidebar.close() // on leave
 Call `setLines` as often as you like: lines keep their ids and only changed lines are
 sent, so nothing flickers. Score numbers are hidden. A game has 12 lines to fill.
 
+## Branded lobby sidebar
+
+`BrandedSidebar.create(player, fontReady)` opts a lobby into the fixed three-section
+frame without changing `GroundsSidebar` or its game/match identifiers. Render a
+`SidebarPresentation(serverKind, sections)` with exactly three `SidebarSection`s;
+`close()` removes the viewer and is safe to repeat.
+
+The frame has thirteen stable rows. Confirmed `grounds:sidebar` assets provide the
+logo cap and one-pixel bars on a 138px native panel. The callback must reflect a
+successful load of the new font pack, not older chat-font readiness. Without it,
+bounded default-font text and a vanilla-space anchor give a stable 136px panel
+without new PUA characters. Null values show `—`; overlong components are fitted.
+Data fetching, permissions and discovery belong to the consumer.
+
 ## Events
 
 `MinigameEventBus` dispatches synchronously in priority order. `subscribe` returns a

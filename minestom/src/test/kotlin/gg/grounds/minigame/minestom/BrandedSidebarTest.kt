@@ -2,8 +2,8 @@ package gg.grounds.minigame.minestom
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertSame
 import kotlin.test.assertFalse
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.TextComponent
@@ -11,13 +11,22 @@ import net.kyori.adventure.text.format.TextColor
 
 class BrandedSidebarTest {
     private val color = TextColor.color(0xDDA16F)
-    private fun presentation(value: String = "Admin") = SidebarPresentation(Component.text("LOBBY"), listOf(
-        SidebarSection(Component.text("RANG"), Component.text(value), color),
-        SidebarSection(Component.text("COINS"), Component.text("1.240"), color),
-        SidebarSection(Component.text("STANDORT"), null, color),
-    ))
-    private fun text(c: Component): String = (if(c is TextComponent) c.content() else "") + c.children().joinToString("") { text(it) }
-    @Test fun `three sections keep thirteen rows and stable native line identities`() {
+
+    private fun presentation(value: String = "Admin") =
+        SidebarPresentation(
+            Component.text("LOBBY"),
+            listOf(
+                SidebarSection(Component.text("RANG"), Component.text(value), color),
+                SidebarSection(Component.text("COINS"), Component.text("1.240"), color),
+                SidebarSection(Component.text("STANDORT"), null, color),
+            ),
+        )
+
+    private fun text(c: Component): String =
+        (if (c is TextComponent) c.content() else "") + c.children().joinToString("") { text(it) }
+
+    @Test
+    fun `three sections keep thirteen rows and stable native line identities`() {
         val sidebar = BrandedSidebar { true }
         sidebar.render(presentation())
         assertEquals(13, sidebar.native.lines.size)
@@ -29,7 +38,9 @@ class BrandedSidebarTest {
         sidebar.close()
         sidebar.close()
     }
-    @Test fun `new glyphs are absent until readiness and readiness changes redraw header`() {
+
+    @Test
+    fun `new glyphs are absent until readiness and readiness changes redraw header`() {
         var ready = false
         val sidebar = BrandedSidebar { ready }
         sidebar.render(presentation())
@@ -41,7 +52,41 @@ class BrandedSidebarTest {
         sidebar.render(presentation())
         assertFalse(text(sidebar.native.title).any { it.code in 0xE000..0xF8FF })
     }
-    @Test fun `long translated content cannot expand the fixed width budget`() {
+
+    @Test
+    fun `native 26_3 fallback punctuation uses its actual font advances`() {
+        // Measured in the original 26.3 client, including the provider's one-pixel advance.
+        assertEquals(9, SidebarFontLayout.width(Component.text("—")))
+        assertEquals(8, SidebarFontLayout.width(Component.text("…")))
+    }
+
+    @Test
+    fun `text fallback keeps a constant vanilla space anchor and bounds every component`() {
+        val sidebar = BrandedSidebar { false }
+        val long = Component.text("W".repeat(100))
+        sidebar.render(
+            SidebarPresentation(
+                long,
+                listOf(
+                    SidebarSection(long, long, color),
+                    SidebarSection(long, Component.text("9".repeat(80)), color),
+                    SidebarSection(long, null, color),
+                ),
+            )
+        )
+        assertEquals(
+            132,
+            SidebarFontLayout.width(sidebar.native.getLine("grounds-branded-0")!!.content),
+        )
+        assertTrue(SidebarFontLayout.width(sidebar.native.title) <= 132)
+        sidebar.native.lines.forEach {
+            assertTrue(SidebarFontLayout.width(it.content) <= 132)
+            assertFalse(text(it.content).any { char -> char.code in 0xE000..0xF8FF })
+        }
+    }
+
+    @Test
+    fun `long translated content cannot expand the fixed width budget`() {
         val sidebar = BrandedSidebar { true }
         sidebar.render(presentation("W".repeat(100)))
         sidebar.native.lines.forEach { assertEquals(134, SidebarFontLayout.width(it.content)) }

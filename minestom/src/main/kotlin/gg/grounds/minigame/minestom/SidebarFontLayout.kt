@@ -10,32 +10,44 @@ import net.kyori.adventure.text.format.TextDecoration
 /** Advances shared with grounds:sidebar/tab; unsupported components use a bounded text fallback. */
 internal object SidebarFontLayout {
     const val WIDTH = 134 // Minecraft adds four native background pixels: 138px total.
+    const val FALLBACK_WIDTH =
+        132 // 33 vanilla spaces; no pack-specific glyphs before confirmation.
+    private const val ELLIPSIS_ADVANCE = 8
     val FONT: Key = Key.key("grounds", "sidebar")
     private val DEFAULT = Key.key("minecraft", "default")
 
     fun space(pixels: Int): Component {
         require(pixels in -2047..2047)
         var remaining = kotlin.math.abs(pixels)
-        return Component.text(buildString {
-            for (i in 10 downTo 0) if (remaining >= 1 shl i) {
-                append((0xE310 + 2 * i + if (pixels < 0) 1 else 0).toChar())
-                remaining -= 1 shl i
-            }
-        }).font(FONT).decoration(TextDecoration.BOLD, false)
+        return Component.text(
+                buildString {
+                    for (i in 10 downTo 0) if (remaining >= 1 shl i) {
+                        append((0xE310 + 2 * i + if (pixels < 0) 1 else 0).toChar())
+                        remaining -= 1 shl i
+                    }
+                }
+            )
+            .font(FONT)
+            .decoration(TextDecoration.BOLD, false)
     }
 
-    fun glyph(char: Char): Component = Component.text(char.toString(), NamedTextColor.WHITE).font(FONT).decoration(TextDecoration.BOLD, false)
+    fun glyph(char: Char): Component =
+        Component.text(char.toString(), NamedTextColor.WHITE)
+            .font(FONT)
+            .decoration(TextDecoration.BOLD, false)
 
-    fun width(component: Component): Int = measure(component, DEFAULT, false) ?: error("Unknown font or component")
+    fun width(component: Component): Int =
+        measure(component, DEFAULT, false) ?: error("Unknown font or component")
 
     private fun measure(component: Component, inheritedFont: Key, inheritedBold: Boolean): Int? {
         val text = component as? TextComponent ?: return null
         val font = text.font() ?: inheritedFont
-        val bold = when (text.decoration(TextDecoration.BOLD)) {
-            TextDecoration.State.TRUE -> true
-            TextDecoration.State.FALSE -> false
-            else -> inheritedBold
-        }
+        val bold =
+            when (text.decoration(TextDecoration.BOLD)) {
+                TextDecoration.State.TRUE -> true
+                TextDecoration.State.FALSE -> false
+                else -> inheritedBold
+            }
         var width = 0
         for (ch in text.content()) {
             val advance = advance(ch, font) ?: return null
@@ -46,11 +58,12 @@ internal object SidebarFontLayout {
     }
 
     private fun advance(ch: Char, font: Key): Int? {
-        val base = when (font.asString()) {
-            "grounds:sidebar" -> 0xE310
-            "grounds:tab" -> 0xE010
-            else -> null
-        }
+        val base =
+            when (font.asString()) {
+                "grounds:sidebar" -> 0xE310
+                "grounds:tab" -> 0xE010
+                else -> null
+            }
         if (base != null) {
             if (ch.code in base..base + 21) {
                 val offset = ch.code - base
@@ -59,31 +72,65 @@ internal object SidebarFontLayout {
             return when {
                 font == FONT && ch == '\uE300' -> 115
                 font == FONT && ch == '\uE301' -> 2
-                font.asString() == "grounds:tab" -> when (ch) { '\uE001', '\uE003' -> 4; '\uE002' -> 2; else -> null }
+                font.asString() == "grounds:tab" ->
+                    when (ch) {
+                        '\uE001',
+                        '\uE003' -> 4
+                        '\uE002' -> 2
+                        else -> null
+                    }
                 else -> null
             }
         }
         if (font != DEFAULT && font.asString() != "grounds:tab_labels") return null
-        if (ch == '—' || ch == '…') return 6
+        if (ch == '—') return 9
+        if (ch == '…') return ELLIPSIS_ADVANCE
         val ascii = Normalizer.normalize(ch.toString(), Normalizer.Form.NFD).first()
         if (ascii !in ' '..'~') return null
-        if (font.asString() == "grounds:tab_labels") return when (ascii) {
-            'I', ' ', '-' -> 4
-            '!', '.', ':' -> 2
-            else -> 6
-        }
+        if (font.asString() == "grounds:tab_labels")
+            return when (ascii) {
+                'I',
+                ' ',
+                '-' -> 4
+                '!',
+                '.',
+                ':' -> 2
+                else -> 6
+            }
         return when (ascii) {
             ' ' -> 4
-            '!', '\'', '.', ',', ':', ';', 'i', '|' -> 2
-            'l', '`' -> 3
-            'I', '[', ']', 't', '"', '(', ')', '*', '{', '}' -> 4
-            'f', 'k', '<', '>' -> 5
-            '@', '~' -> 7
+            '!',
+            '\'',
+            '.',
+            ',',
+            ':',
+            ';',
+            'i',
+            '|' -> 2
+            'l',
+            '`' -> 3
+            'I',
+            '[',
+            ']',
+            't',
+            '"',
+            '(',
+            ')',
+            '*',
+            '{',
+            '}' -> 4
+            'f',
+            'k',
+            '<',
+            '>' -> 5
+            '@',
+            '~' -> 7
             else -> 6
         }
     }
 
-    private fun plain(c: Component): String = (c as? TextComponent)?.content().orEmpty() + c.children().joinToString("") { plain(it) }
+    private fun plain(c: Component): String =
+        (c as? TextComponent)?.content().orEmpty() + c.children().joinToString("") { plain(it) }
 
     fun fit(value: Component, limit: Int): Component {
         val measured = measure(value, DEFAULT, false)
@@ -92,15 +139,29 @@ internal object SidebarFontLayout {
         var used = 0
         for (char in plain(value)) {
             val step = advance(char, DEFAULT) ?: continue
-            if (used + step + 6 > limit) break
-            result.append(char); used += step
+            if (used + step + ELLIPSIS_ADVANCE > limit) break
+            result.append(char)
+            used += step
         }
-        return Component.text(if (result.isEmpty()) "—" else "$result…", value.color() ?: GroundsSidebar.TEXT_PRIMARY)
+        return Component.text(
+            if (result.isEmpty()) "—" else "$result…",
+            value.color() ?: GroundsSidebar.TEXT_PRIMARY,
+        )
+    }
+
+    /** Force inherited/custom fonts back to vanilla before bounding the text-only presentation. */
+    fun fallback(value: Component): Component {
+        fun defaultFont(component: Component): Component =
+            component.font(DEFAULT).children(component.children().map(::defaultFont))
+        return fit(defaultFont(value), FALLBACK_WIDTH)
     }
 
     fun line(value: Component, x: Int = 15): Component {
         val fitted = fit(value, WIDTH - x)
-        return Component.empty().append(space(x)).append(fitted).append(space(WIDTH - x - width(fitted)))
+        return Component.empty()
+            .append(space(x))
+            .append(fitted)
+            .append(space(WIDTH - x - width(fitted)))
     }
 
     fun centered(value: Component): Component {
@@ -110,6 +171,10 @@ internal object SidebarFontLayout {
         return Component.empty().append(space(left)).append(fitted).append(space(WIDTH - left - w))
     }
 
-    fun header(caption: Component): Component = Component.empty()
-        .append(space(10)).append(glyph('\uE300')).append(space(-125)).append(centered(caption))
+    fun header(caption: Component): Component =
+        Component.empty()
+            .append(space(10))
+            .append(glyph('\uE300'))
+            .append(space(-125))
+            .append(centered(caption))
 }
