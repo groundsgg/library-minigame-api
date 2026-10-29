@@ -1,0 +1,50 @@
+package gg.grounds.minigame.minestom
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertSame
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.TextComponent
+import net.kyori.adventure.text.format.TextColor
+
+class BrandedSidebarTest {
+    private val color = TextColor.color(0xDDA16F)
+    private fun presentation(value: String = "Admin") = SidebarPresentation(Component.text("LOBBY"), listOf(
+        SidebarSection(Component.text("RANG"), Component.text(value), color),
+        SidebarSection(Component.text("COINS"), Component.text("1.240"), color),
+        SidebarSection(Component.text("STANDORT"), null, color),
+    ))
+    private fun text(c: Component): String = (if(c is TextComponent) c.content() else "") + c.children().joinToString("") { text(it) }
+    @Test fun `three sections keep thirteen rows and stable native line identities`() {
+        val sidebar = BrandedSidebar { true }
+        sidebar.render(presentation())
+        assertEquals(13, sidebar.native.lines.size)
+        val rank = sidebar.native.getLine("grounds-branded-2")!!
+        sidebar.render(presentation("Moderator"))
+        assertSame(rank, sidebar.native.getLine("grounds-branded-2"))
+        assertTrue(text(sidebar.native.getLine("grounds-branded-1")!!.content).contains("RANG"))
+        assertTrue(text(sidebar.native.getLine("grounds-branded-10")!!.content).contains("—"))
+        sidebar.close()
+        sidebar.close()
+    }
+    @Test fun `new glyphs are absent until readiness and readiness changes redraw header`() {
+        var ready = false
+        val sidebar = BrandedSidebar { ready }
+        sidebar.render(presentation())
+        assertFalse(text(sidebar.native.title).any { it.code in 0xE000..0xF8FF })
+        ready = true
+        sidebar.render(presentation())
+        assertTrue(text(sidebar.native.title).contains('\uE300'))
+        ready = false
+        sidebar.render(presentation())
+        assertFalse(text(sidebar.native.title).any { it.code in 0xE000..0xF8FF })
+    }
+    @Test fun `long translated content cannot expand the fixed width budget`() {
+        val sidebar = BrandedSidebar { true }
+        sidebar.render(presentation("W".repeat(100)))
+        sidebar.native.lines.forEach { assertEquals(134, SidebarFontLayout.width(it.content)) }
+        assertEquals(134, SidebarFontLayout.width(sidebar.native.title))
+    }
+}

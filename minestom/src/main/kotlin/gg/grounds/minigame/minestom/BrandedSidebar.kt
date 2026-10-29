@@ -1,0 +1,60 @@
+package gg.grounds.minigame.minestom
+
+import net.kyori.adventure.text.Component
+import net.minestom.server.entity.Player
+import net.minestom.server.scoreboard.Sidebar
+
+/** Opt-in branded frame. Legacy game frames and their match IDs remain independent. */
+class BrandedSidebar internal constructor(private val fontReady: () -> Boolean) {
+    internal val native = Sidebar(Component.text("Grounds"))
+    private var viewer: Player? = null
+    private var closed = false
+    private var attached = false
+    private var shown = emptyList<Component>()
+
+    @Synchronized fun render(presentation: SidebarPresentation) {
+        require(presentation.sections.size == 3) { "Branded sidebar requires exactly three sections" }
+        if (closed) return
+        val ready = fontReady()
+        val title = if (ready) SidebarFontLayout.header(presentation.serverKind) else presentation.serverKind
+        if (native.title != title) native.setTitle(title)
+        val lines = MutableList<Component>(13) { if (ready) SidebarFontLayout.space(134) else Component.empty() }
+        presentation.sections.forEachIndexed { i, section ->
+            val index = 1 + i * 4
+            val label = Component.textOfChildren(section.label).color(GroundsSidebar.TEXT_SECONDARY)
+            val value = Component.textOfChildren(section.value ?: Component.text("—")).color(GroundsSidebar.TEXT_PRIMARY)
+            lines[index] = if (ready) {
+                val fitted = SidebarFontLayout.fit(label, 119)
+                Component.empty().append(SidebarFontLayout.space(7))
+                    .append(SidebarFontLayout.glyph('\uE301').color(section.accent))
+                    .append(SidebarFontLayout.space(6)).append(fitted)
+                    .append(SidebarFontLayout.space(119 - SidebarFontLayout.width(fitted)))
+            } else label
+            lines[index + 1] = if (ready) SidebarFontLayout.line(value) else value
+        }
+        val footer = Component.text("grounds.gg", GroundsSidebar.TEXT_SECONDARY)
+        lines[12] = if (ready) SidebarFontLayout.centered(footer) else footer
+        lines.forEachIndexed { index, content ->
+            val id = "grounds-branded-$index"
+            if (index >= shown.size) native.createLine(Sidebar.ScoreboardLine(id, content, 15 - index, Sidebar.NumberFormat.blank()))
+            else if (shown[index] != content) native.updateLineContent(id, content)
+        }
+        shown = lines
+        if (!attached) viewer?.let { native.addViewer(it); attached = true }
+    }
+
+    @Synchronized fun close() {
+        if (closed) return
+        closed = true
+        viewer?.let { native.removeViewer(it) }
+        viewer = null
+    }
+
+    companion object {
+        @JvmStatic fun create(player: Player, fontReady: () -> Boolean): BrandedSidebar = BrandedSidebar(fontReady).also {
+            it.viewer = player
+            // Initial rows are installed by render before the first viewer is attached.
+        }
+    }
+
+}
