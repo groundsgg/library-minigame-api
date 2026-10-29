@@ -308,6 +308,8 @@ sent, so nothing flickers. Score numbers are hidden. A game has 12 lines to fill
 frame without changing `GroundsSidebar` or its game/match identifiers. Render a
 `SidebarPresentation(serverKind, sections)` with exactly three `SidebarSection`s;
 `close()` removes the viewer and is safe to repeat.
+The optional `SidebarPresentation.matchId` appears as `#` plus its first eight
+characters directly above the domain; null or blank leaves that reserved row empty.
 
 The frame has thirteen stable rows. Confirmed `grounds:sidebar` assets provide the
 logo cap and one-pixel bars on a 110px native panel. The callback must reflect a

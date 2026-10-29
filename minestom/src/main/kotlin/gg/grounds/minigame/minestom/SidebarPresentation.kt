@@ -7,4 +7,10 @@ import net.kyori.adventure.text.format.TextColor
 data class SidebarSection(val label: Component, val value: Component?, val accent: TextColor)
 
 /** The branded lobby frame deliberately has no player-name field. */
-data class SidebarPresentation(val serverKind: Component, val sections: List<SidebarSection>)
+data class SidebarPresentation
+@JvmOverloads
+constructor(
+    val serverKind: Component,
+    val sections: List<SidebarSection>,
+    val matchId: String? = null,
+)

@@ -31,7 +31,7 @@ class BrandedSidebar internal constructor(private val fontReady: () -> Boolean) 
             }
         if (!ready) lines[0] = Component.text(" ".repeat(SidebarFontLayout.FALLBACK_WIDTH / 4))
         presentation.sections.forEachIndexed { i, section ->
-            val index = 1 + i * if (ready) 3 else 4
+            val index = if (ready) i * 3 else 1 + i * 4
             val label = Component.textOfChildren(section.label).color(GroundsSidebar.TEXT_SECONDARY)
             val value =
                 Component.textOfChildren(section.value ?: Component.text("—"))
@@ -52,6 +52,15 @@ class BrandedSidebar internal constructor(private val fontReady: () -> Boolean) 
             lines[index + 1] =
                 if (ready) SidebarFontLayout.line(value) else SidebarFontLayout.fallback(value)
         }
+        presentation.matchId
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+            ?.let { matchId ->
+                val match = GroundsSidebar.matchIdLine(matchId)
+                lines[if (ready) 9 else 11] =
+                    if (ready) SidebarFontLayout.centered(match)
+                    else SidebarFontLayout.fallback(match)
+            }
         val footer = Component.text("grounds.gg", GroundsSidebar.TEXT_SECONDARY)
         lines[if (ready) 10 else 12] = if (ready) SidebarFontLayout.centered(footer) else footer
         lines.forEachIndexed { index, content ->
