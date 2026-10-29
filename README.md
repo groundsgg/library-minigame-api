@@ -321,10 +321,11 @@ Data fetching, permissions and discovery belong to the consumer.
 
 The branded reference layout uses an optional `SidebarIcon` on each `SidebarSection`
 (`RANK`, `COINS`, `FRIENDS`). The ready presentation keeps thirteen stable rows:
-separators at 0/10, label/value pairs at 2/3, 5/6 and 8/9, optional match ID at
+separators at 0/10, label/value pairs at 1/2, 4/5 and 7/8, optional match ID at
 11, and domain at 12. Its full-width header and 106px content budget correspond
-to the matching local resourcepack fixture. The text-only fallback remains
-bounded and sends no pack glyphs.
+to the matching local resourcepack fixture. The information block has seven GUI pixels of visible padding to each separator.
+Left corners are rounded; the right edge is square. The text-only fallback
+remains bounded and sends no pack glyphs.
 
 ## Events
 

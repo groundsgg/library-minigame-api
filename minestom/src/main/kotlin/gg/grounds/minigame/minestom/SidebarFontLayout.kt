@@ -75,7 +75,7 @@ internal object SidebarFontLayout {
                 font == FONT && ch == '\uE301' -> 2
                 font == FONT && ch == '\uE302' -> 73
                 font == FONT && ch in '\uE303'..'\uE305' -> 11
-                font == FONT && ch == '\uE306' -> 91
+                font == FONT && ch in '\uE306'..'\uE307' -> 91
                 font.asString() == "grounds:tab" ->
                     when (ch) {
                         '\uE001',
@@ -175,10 +175,10 @@ internal object SidebarFontLayout {
         return Component.empty().append(space(left)).append(fitted).append(space(WIDTH - left - w))
     }
 
-    fun separator(): Component =
+    fun separator(bottom: Boolean = false): Component =
         Component.empty()
             .append(space(8))
-            .append(glyph('\uE306').color(GroundsSidebar.TEXT_SECONDARY))
+            .append(glyph(if (bottom) '\uE307' else '\uE306').color(GroundsSidebar.TEXT_SECONDARY))
             .append(space(7))
 
     fun header(caption: Component): Component {

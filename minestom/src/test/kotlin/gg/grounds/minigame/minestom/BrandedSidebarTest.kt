@@ -40,11 +40,11 @@ class BrandedSidebarTest {
         val sidebar = BrandedSidebar { true }
         sidebar.render(presentation())
         assertEquals(13, sidebar.native.lines.size)
-        val rank = sidebar.native.getLine("grounds-branded-3")!!
+        val rank = sidebar.native.getLine("grounds-branded-2")!!
         sidebar.render(presentation("Moderator"))
-        assertSame(rank, sidebar.native.getLine("grounds-branded-3"))
-        assertTrue(text(sidebar.native.getLine("grounds-branded-2")!!.content).contains("RANG"))
-        assertTrue(text(sidebar.native.getLine("grounds-branded-9")!!.content).contains("—"))
+        assertSame(rank, sidebar.native.getLine("grounds-branded-2"))
+        assertTrue(text(sidebar.native.getLine("grounds-branded-1")!!.content).contains("RANG"))
+        assertTrue(text(sidebar.native.getLine("grounds-branded-8")!!.content).contains("—"))
         sidebar.close()
         sidebar.close()
     }
@@ -53,24 +53,24 @@ class BrandedSidebarTest {
     fun `confirmed sections leave one empty row between the information pairs`() {
         val sidebar = BrandedSidebar { true }
         sidebar.render(presentation())
-        assertTrue(text(sidebar.native.getLine("grounds-branded-5")!!.content).contains("COINS"))
-        assertTrue(text(sidebar.native.getLine("grounds-branded-8")!!.content).contains("FREUNDE"))
+        assertTrue(text(sidebar.native.getLine("grounds-branded-4")!!.content).contains("COINS"))
+        assertTrue(text(sidebar.native.getLine("grounds-branded-7")!!.content).contains("FREUNDE"))
         assertTrue(
             text(sidebar.native.getLine("grounds-branded-12")!!.content).contains("grounds.gg")
         )
         assertTrue(text(sidebar.native.getLine("grounds-branded-0")!!.content).contains('\uE306'))
-        assertTrue(text(sidebar.native.getLine("grounds-branded-10")!!.content).contains('\uE306'))
+        assertTrue(text(sidebar.native.getLine("grounds-branded-10")!!.content).contains('\uE307'))
     }
 
     @Test
     fun `icons have a fixed column and labels align with their values`() {
         val sidebar = BrandedSidebar { true }
         sidebar.render(presentation())
-        val labelParts = sidebar.native.getLine("grounds-branded-2")!!.content.children()
-        assertTrue(text(sidebar.native.getLine("grounds-branded-2")!!.content).contains('\uE303'))
+        val labelParts = sidebar.native.getLine("grounds-branded-1")!!.content.children()
+        assertTrue(text(sidebar.native.getLine("grounds-branded-1")!!.content).contains('\uE303'))
         val labelStart = labelParts.take(3).sumOf { SidebarFontLayout.width(it) }
         assertEquals(24, labelStart)
-        val valueParts = sidebar.native.getLine("grounds-branded-3")!!.content.children()
+        val valueParts = sidebar.native.getLine("grounds-branded-2")!!.content.children()
         assertEquals(24, SidebarFontLayout.width(valueParts.first()))
     }
 

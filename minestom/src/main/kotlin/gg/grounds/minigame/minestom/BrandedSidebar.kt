@@ -31,10 +31,10 @@ class BrandedSidebar internal constructor(private val fontReady: () -> Boolean) 
             }
         if (ready) {
             lines[0] = SidebarFontLayout.separator()
-            lines[10] = SidebarFontLayout.separator()
+            lines[10] = SidebarFontLayout.separator(bottom = true)
         } else lines[0] = Component.text(" ".repeat(SidebarFontLayout.FALLBACK_WIDTH / 4))
         presentation.sections.forEachIndexed { i, section ->
-            val index = if (ready) 2 + i * 3 else 1 + i * 4
+            val index = if (ready) 1 + i * 3 else 1 + i * 4
             val label = Component.textOfChildren(section.label).color(GroundsSidebar.TEXT_SECONDARY)
             val value =
                 Component.textOfChildren(section.value ?: Component.text("—"))
