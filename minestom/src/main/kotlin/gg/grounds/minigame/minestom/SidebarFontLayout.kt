@@ -10,6 +10,7 @@ import net.kyori.adventure.text.format.TextDecoration
 /** Advances shared with grounds:sidebar/tab; unsupported components use a bounded text fallback. */
 internal object SidebarFontLayout {
     const val WIDTH = 134 // Minecraft adds four native background pixels: 138px total.
+    const val TEXT_INSET = 11
     const val FALLBACK_WIDTH =
         132 // 33 vanilla spaces; no pack-specific glyphs before confirmation.
     private const val ELLIPSIS_ADVANCE = 8
@@ -70,8 +71,9 @@ internal object SidebarFontLayout {
                 return (1 shl (offset / 2)) * if (offset % 2 == 0) 1 else -1
             }
             return when {
-                font == FONT && ch == '\uE300' -> 115
+                font == FONT && ch == '\uE300' -> 91
                 font == FONT && ch == '\uE301' -> 2
+                font == FONT && ch == '\uE302' -> 73
                 font.asString() == "grounds:tab" ->
                     when (ch) {
                         '\uE001',
@@ -156,7 +158,7 @@ internal object SidebarFontLayout {
         return fit(defaultFont(value), FALLBACK_WIDTH)
     }
 
-    fun line(value: Component, x: Int = 15): Component {
+    fun line(value: Component, x: Int = TEXT_INSET): Component {
         val fitted = fit(value, WIDTH - x)
         return Component.empty()
             .append(space(x))
@@ -173,8 +175,10 @@ internal object SidebarFontLayout {
 
     fun header(caption: Component): Component =
         Component.empty()
-            .append(space(10))
+            .append(space(22))
             .append(glyph('\uE300'))
-            .append(space(-125))
+            .append(space(-82))
+            .append(glyph('\uE302'))
+            .append(space(-104))
             .append(centered(caption))
 }

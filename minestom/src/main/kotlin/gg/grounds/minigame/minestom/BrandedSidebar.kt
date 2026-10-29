@@ -23,32 +23,37 @@ class BrandedSidebar internal constructor(private val fontReady: () -> Boolean) 
             if (ready) SidebarFontLayout.header(presentation.serverKind)
             else SidebarFontLayout.fallback(presentation.serverKind)
         if (native.title != title) native.setTitle(title)
+        // Keep the native 13-row signature distinct from legacy game frames (at most 12 rows).
+        // The confirmed layout uses 11 rows; its matching platform shader trims the blank tail.
         val lines =
             MutableList<Component>(13) {
                 if (ready) SidebarFontLayout.space(134) else Component.empty()
             }
         if (!ready) lines[0] = Component.text(" ".repeat(SidebarFontLayout.FALLBACK_WIDTH / 4))
         presentation.sections.forEachIndexed { i, section ->
-            val index = 1 + i * 4
+            val index = 1 + i * if (ready) 3 else 4
             val label = Component.textOfChildren(section.label).color(GroundsSidebar.TEXT_SECONDARY)
             val value =
                 Component.textOfChildren(section.value ?: Component.text("—"))
                     .color(GroundsSidebar.TEXT_PRIMARY)
             lines[index] =
                 if (ready) {
-                    val fitted = SidebarFontLayout.fit(label, 119)
+                    val textWidth = SidebarFontLayout.WIDTH - SidebarFontLayout.TEXT_INSET
+                    val fitted = SidebarFontLayout.fit(label, textWidth)
                     Component.empty()
                         .append(SidebarFontLayout.space(7))
                         .append(SidebarFontLayout.glyph('\uE301').color(section.accent))
-                        .append(SidebarFontLayout.space(6))
+                        .append(SidebarFontLayout.space(2))
                         .append(fitted)
-                        .append(SidebarFontLayout.space(119 - SidebarFontLayout.width(fitted)))
+                        .append(
+                            SidebarFontLayout.space(textWidth - SidebarFontLayout.width(fitted))
+                        )
                 } else SidebarFontLayout.fallback(label)
             lines[index + 1] =
                 if (ready) SidebarFontLayout.line(value) else SidebarFontLayout.fallback(value)
         }
         val footer = Component.text("grounds.gg", GroundsSidebar.TEXT_SECONDARY)
-        lines[12] = if (ready) SidebarFontLayout.centered(footer) else footer
+        lines[if (ready) 10 else 12] = if (ready) SidebarFontLayout.centered(footer) else footer
         lines.forEachIndexed { index, content ->
             val id = "grounds-branded-$index"
             if (index >= shown.size)
