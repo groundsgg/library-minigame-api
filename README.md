@@ -312,11 +312,19 @@ The optional `SidebarPresentation.matchId` appears as `#` plus its first eight
 characters directly above the domain; null or blank leaves that reserved row empty.
 
 The frame has thirteen stable rows. Confirmed `grounds:sidebar` assets provide the
-logo cap and one-pixel bars on a 110px native panel. The callback must reflect a
+full-width rounded header, separators and optional pixel icons on a 110px native
+panel. The callback must reflect a
 successful load of the new font pack, not older chat-font readiness. Without it,
 bounded default-font text and a vanilla-space anchor give a stable 108px panel
 without new PUA characters. Null values show `—`; overlong components are fitted.
 Data fetching, permissions and discovery belong to the consumer.
+
+The branded reference layout uses an optional `SidebarIcon` on each `SidebarSection`
+(`RANK`, `COINS`, `FRIENDS`). The ready presentation keeps thirteen stable rows:
+separators at 0/10, label/value pairs at 2/3, 5/6 and 8/9, optional match ID at
+11, and domain at 12. Its full-width header and 106px content budget correspond
+to the matching local resourcepack fixture. The text-only fallback remains
+bounded and sends no pack glyphs.
 
 ## Events
 

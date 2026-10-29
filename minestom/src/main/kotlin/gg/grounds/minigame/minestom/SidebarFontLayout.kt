@@ -10,7 +10,7 @@ import net.kyori.adventure.text.format.TextDecoration
 /** Advances shared with grounds:sidebar/tab; unsupported components use a bounded text fallback. */
 internal object SidebarFontLayout {
     const val WIDTH = 106 // Minecraft adds four native background pixels: 110px total.
-    const val TEXT_INSET = 11
+    const val TEXT_INSET = 24
     const val FALLBACK_WIDTH =
         104 // 26 vanilla spaces; no pack-specific glyphs before confirmation.
     private const val ELLIPSIS_ADVANCE = 8
@@ -71,9 +71,11 @@ internal object SidebarFontLayout {
                 return (1 shl (offset / 2)) * if (offset % 2 == 0) 1 else -1
             }
             return when {
-                font == FONT && ch == '\uE300' -> 91
+                font == FONT && ch == '\uE300' -> 111
                 font == FONT && ch == '\uE301' -> 2
                 font == FONT && ch == '\uE302' -> 73
+                font == FONT && ch in '\uE303'..'\uE305' -> 11
+                font == FONT && ch == '\uE306' -> 91
                 font.asString() == "grounds:tab" ->
                     when (ch) {
                         '\uE001',
@@ -173,14 +175,21 @@ internal object SidebarFontLayout {
         return Component.empty().append(space(left)).append(fitted).append(space(WIDTH - left - w))
     }
 
+    fun separator(): Component =
+        Component.empty()
+            .append(space(8))
+            .append(glyph('\uE306').color(GroundsSidebar.TEXT_SECONDARY))
+            .append(space(7))
+
     fun header(caption: Component): Component {
-        val capLeft = (WIDTH - 90) / 2
+        val capLeft = (WIDTH - 110) / 2
+        val logoLeft = (WIDTH - 72) / 2
         return Component.empty()
             .append(space(capLeft))
             .append(glyph('\uE300'))
-            .append(space(-82))
+            .append(space(logoLeft - capLeft - 111))
             .append(glyph('\uE302'))
-            .append(space(-(capLeft + 82)))
+            .append(space(-(logoLeft + 73)))
             .append(centered(caption))
     }
 }

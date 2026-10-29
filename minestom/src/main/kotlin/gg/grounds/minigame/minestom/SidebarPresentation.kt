@@ -3,8 +3,21 @@ package gg.grounds.minigame.minestom
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextColor
 
+enum class SidebarIcon {
+    RANK,
+    COINS,
+    FRIENDS,
+}
+
 /** One two-line group; null is an unknown value, never a fabricated zero. */
-data class SidebarSection(val label: Component, val value: Component?, val accent: TextColor)
+data class SidebarSection
+@JvmOverloads
+constructor(
+    val label: Component,
+    val value: Component?,
+    val accent: TextColor,
+    val icon: SidebarIcon? = null,
+)
 
 /** The branded lobby frame deliberately has no player-name field. */
 data class SidebarPresentation

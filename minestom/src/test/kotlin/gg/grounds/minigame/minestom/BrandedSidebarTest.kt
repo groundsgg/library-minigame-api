@@ -14,11 +14,21 @@ class BrandedSidebarTest {
 
     private fun presentation(value: String = "Admin") =
         SidebarPresentation(
-            Component.text("LOBBY"),
+            Component.empty(),
             listOf(
-                SidebarSection(Component.text("RANG"), Component.text(value), color),
-                SidebarSection(Component.text("COINS"), Component.text("1.240"), color),
-                SidebarSection(Component.text("STANDORT"), null, color),
+                SidebarSection(
+                    Component.text("RANG"),
+                    Component.text(value),
+                    color,
+                    SidebarIcon.RANK,
+                ),
+                SidebarSection(
+                    Component.text("COINS"),
+                    Component.text("1.240"),
+                    color,
+                    SidebarIcon.COINS,
+                ),
+                SidebarSection(Component.text("FREUNDE"), null, color, SidebarIcon.FRIENDS),
             ),
         )
 
@@ -30,11 +40,11 @@ class BrandedSidebarTest {
         val sidebar = BrandedSidebar { true }
         sidebar.render(presentation())
         assertEquals(13, sidebar.native.lines.size)
-        val rank = sidebar.native.getLine("grounds-branded-1")!!
+        val rank = sidebar.native.getLine("grounds-branded-3")!!
         sidebar.render(presentation("Moderator"))
-        assertSame(rank, sidebar.native.getLine("grounds-branded-1"))
-        assertTrue(text(sidebar.native.getLine("grounds-branded-0")!!.content).contains("RANG"))
-        assertTrue(text(sidebar.native.getLine("grounds-branded-7")!!.content).contains("—"))
+        assertSame(rank, sidebar.native.getLine("grounds-branded-3"))
+        assertTrue(text(sidebar.native.getLine("grounds-branded-2")!!.content).contains("RANG"))
+        assertTrue(text(sidebar.native.getLine("grounds-branded-9")!!.content).contains("—"))
         sidebar.close()
         sidebar.close()
     }
@@ -43,25 +53,25 @@ class BrandedSidebarTest {
     fun `confirmed sections leave one empty row between the information pairs`() {
         val sidebar = BrandedSidebar { true }
         sidebar.render(presentation())
-        assertTrue(text(sidebar.native.getLine("grounds-branded-3")!!.content).contains("COINS"))
-        assertTrue(text(sidebar.native.getLine("grounds-branded-6")!!.content).contains("STANDORT"))
+        assertTrue(text(sidebar.native.getLine("grounds-branded-5")!!.content).contains("COINS"))
+        assertTrue(text(sidebar.native.getLine("grounds-branded-8")!!.content).contains("FREUNDE"))
         assertTrue(
-            text(sidebar.native.getLine("grounds-branded-10")!!.content).contains("grounds.gg")
-        )
-        assertFalse(
             text(sidebar.native.getLine("grounds-branded-12")!!.content).contains("grounds.gg")
         )
+        assertTrue(text(sidebar.native.getLine("grounds-branded-0")!!.content).contains('\uE306'))
+        assertTrue(text(sidebar.native.getLine("grounds-branded-10")!!.content).contains('\uE306'))
     }
 
     @Test
-    fun `labels and values align three visible pixels after the one pixel bar`() {
+    fun `icons have a fixed column and labels align with their values`() {
         val sidebar = BrandedSidebar { true }
         sidebar.render(presentation())
-        val labelParts = sidebar.native.getLine("grounds-branded-0")!!.content.children()
+        val labelParts = sidebar.native.getLine("grounds-branded-2")!!.content.children()
+        assertTrue(text(sidebar.native.getLine("grounds-branded-2")!!.content).contains('\uE303'))
         val labelStart = labelParts.take(3).sumOf { SidebarFontLayout.width(it) }
-        assertEquals(11, labelStart)
-        val valueParts = sidebar.native.getLine("grounds-branded-1")!!.content.children()
-        assertEquals(11, SidebarFontLayout.width(valueParts.first()))
+        assertEquals(24, labelStart)
+        val valueParts = sidebar.native.getLine("grounds-branded-3")!!.content.children()
+        assertEquals(24, SidebarFontLayout.width(valueParts.first()))
     }
 
     @Test
@@ -69,14 +79,14 @@ class BrandedSidebarTest {
         val sidebar = BrandedSidebar { true }
         sidebar.render(presentation().copy(matchId = "3f9a1c2e-1234-1234-1234-123456789012"))
         assertTrue(
-            text(sidebar.native.getLine("grounds-branded-9")!!.content).contains("#3f9a1c2e")
+            text(sidebar.native.getLine("grounds-branded-11")!!.content).contains("#3f9a1c2e")
         )
         assertTrue(
-            text(sidebar.native.getLine("grounds-branded-10")!!.content).contains("grounds.gg")
+            text(sidebar.native.getLine("grounds-branded-12")!!.content).contains("grounds.gg")
         )
-        val matchLine = sidebar.native.getLine("grounds-branded-9")!!
+        val matchLine = sidebar.native.getLine("grounds-branded-11")!!
         sidebar.render(presentation().copy(matchId = "   "))
-        assertSame(matchLine, sidebar.native.getLine("grounds-branded-9"))
+        assertSame(matchLine, sidebar.native.getLine("grounds-branded-11"))
         assertFalse(text(matchLine.content).contains("#"))
     }
 
