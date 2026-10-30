@@ -14,7 +14,7 @@
 - Retain accepted Lobby output; native panel width110 (content106), left radius4/right square, same wordmark/separators/footer.
 - Verified game canvases6..13 actual native rows; text fallback14/15 rows; no PUA before readiness.
 - Per-player/per-match frames; network-wide chat delivery and preserved INSTANCE scoping.
-- Current central chat: neutral sender names + native skin head where supported; no chat rank badges. System messages use Logo · context | body after verified readiness.
+- Current central chat: role-coloured sender names + native skin head where supported; no chat rank badges. System messages use Logo · context | body after verified readiness.
 - Stage only; preserve Production Stable and existing runtime/maps/permissions/maintenance.
 
 ## Review Focus
@@ -49,10 +49,10 @@ Files: duel/match/{DuelMatch,DuelService}.kt, DuelMessage.kt/resources, DuelServ
 ### Task5: Consistent chat
 Files: five game build.gradle.kts and chat/message tests; plugin-chat only if a concrete gap is found.
 - [ ] Prove all game announcements use current SystemMessageRenderer + actual recipient readiness and player chat routes through current shared formatter with INSTANCE recipient scoping.
-- [ ] Pin plugin-chat-minestom2.15.0 consistently; preserve per-game routing/moderation env and original texts. Test named context, neutral names, heads/glyph capability and literal message preservation.
+- [ ] Pin plugin-chat-minestom2.15.0 consistently; preserve per-game routing/moderation env and original texts. Test named context, role-coloured names, heads/glyph capability and literal message preservation.
 
 ### Task6: Review and Stage activation
 - [ ] Run applicable full checks, native fixtures and fresh whole-change review; resolve material findings.
 - [ ] Publish immutable API/pack then verify CDN hashes; Stage proxy allowlists first; immutable game images after prerequisites.
-- [ ] Verify all seven Stage game components (BedWars2x1/squads, Keystone, GetDown, SurvivalGames, Duel plus any shared host variants found) and both proxies, active plugin versions, per-match scoping contracts and same-match friend/presence authority.
+- [ ] Verify all six Stage game components (BedWars2x1/squads, Keystone, GetDown, SurvivalGames, Duel with both BedWars variants) and both proxies, active plugin versions, per-match scoping contracts and same-match friend/presence authority.
 - [ ] Save rollback/proofs and remove only own temporary administrative transport.
