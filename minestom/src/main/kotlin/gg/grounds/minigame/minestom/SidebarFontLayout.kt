@@ -107,6 +107,10 @@ internal object SidebarFontLayout {
             '⌛' -> return 8
             '⏸' -> return 4
             'ß' -> return 6
+            'ì',
+            'í' -> return 3
+            'î',
+            'ï' -> return 4
         }
         val ascii = Normalizer.normalize(ch.toString(), Normalizer.Form.NFD).first()
         if (ascii !in ' '..'~') return null
