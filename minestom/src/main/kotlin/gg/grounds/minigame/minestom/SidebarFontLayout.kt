@@ -59,13 +59,15 @@ internal object SidebarFontLayout {
         var width = 0
         for (ch in text.content()) {
             val advance = advance(ch, font) ?: return null
-            width += advance + if (bold && advance > 0 && ch != ' ') 1 else 0
+            width += advance + if (bold && advance > 0) 1 else 0
         }
         for (child in component.children()) width += measure(child, font, bold) ?: return null
         return width
     }
 
     private fun advance(ch: Char, font: Key): Int? {
+        if (font.asString() == "grounds:game_sidebar")
+            return if (ch in '\uE340'..'\uE347') 9 else null
         val base =
             when (font.asString()) {
                 "grounds:sidebar" -> 0xE310
@@ -97,6 +99,15 @@ internal object SidebarFontLayout {
             return null
         if (ch == '—') return 9
         if (ch == '…') return ELLIPSIS_ADVANCE
+        // Measured using the unmodified Minecraft26.3 client font.
+        when (ch) {
+            '✔' -> return 7
+            '✖',
+            '✎',
+            '⌛' -> return 8
+            '⏸' -> return 4
+            'ß' -> return 6
+        }
         val ascii = Normalizer.normalize(ch.toString(), Normalizer.Form.NFD).first()
         if (ascii !in ' '..'~') return null
         if (font.asString() == "grounds:tab_labels")
