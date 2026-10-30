@@ -183,4 +183,18 @@ class GameSidebarTest {
         val clipped = SidebarText.fit(Component.text("W".repeat(20)).decorate(bold), 50)
         assertTrue(SidebarFontLayout.width(clipped) <= 50)
     }
+
+    @Test
+    fun `accented latin i uses its native glyph instead of normalized ascii width`() {
+        for ((ch, advance) in listOf('ì' to 3, 'í' to 3, 'î' to 4, 'ï' to 4)) {
+            assertEquals(advance, SidebarFontLayout.width(Component.text(ch.toString())))
+            assertEquals(
+                advance + 1,
+                SidebarFontLayout.width(
+                    Component.text(ch.toString())
+                        .decorate(net.kyori.adventure.text.format.TextDecoration.BOLD)
+                ),
+            )
+        }
+    }
 }
