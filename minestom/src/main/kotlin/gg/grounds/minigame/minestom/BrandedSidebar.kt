@@ -11,6 +11,7 @@ class BrandedSidebar internal constructor(private val fontReady: () -> Boolean) 
     private var viewer: Player? = null
     private var closed = false
     private var attached = false
+    private var visibilityObserver: AutoCloseable? = null
     private var shown = emptyList<Component>()
 
     @Synchronized
@@ -19,6 +20,7 @@ class BrandedSidebar internal constructor(private val fontReady: () -> Boolean) 
             "Branded sidebar requires exactly three sections"
         }
         if (closed) return
+        observeVisibility()
         val ready = fontReady()
         val title =
             if (ready) SidebarFontLayout.header(presentation.serverKind)
@@ -93,17 +95,37 @@ class BrandedSidebar internal constructor(private val fontReady: () -> Boolean) 
             else if (shown[index] != content) native.updateLineContent(id, content)
         }
         shown = lines
-        if (!attached)
+        syncViewer()
+    }
+
+    private fun observeVisibility() {
+        if (visibilityObserver == null)
             viewer?.let {
-                native.addViewer(it)
-                attached = true
+                visibilityObserver = SidebarVisibility.observe(it, Runnable { syncViewer() })
             }
+    }
+
+    @Synchronized
+    private fun syncViewer() {
+        if (closed) return
+        val player = viewer ?: return
+        val visible = shown.isNotEmpty() && SidebarVisibility.isVisible(player)
+        if (visible && !attached) {
+            native.addViewer(player)
+            attached = true
+        } else if (!visible && attached) {
+            native.removeViewer(player)
+            attached = false
+        }
     }
 
     @Synchronized
     fun close() {
         if (closed) return
         closed = true
+        visibilityObserver?.close()
+        visibilityObserver = null
+        attached = false
         viewer?.let { native.removeViewer(it) }
         viewer = null
     }
