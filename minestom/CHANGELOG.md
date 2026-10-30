@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 (2026-10-30)
+
+- Respect saved per-player scoreboard visibility in lobby/game frames, preserving current content and connection ownership.
+
 ## 0.4.1 (2026-10-30)
 
 - Use native advances for accented Latin i glyphs so localized information keeps the exact frame width.
