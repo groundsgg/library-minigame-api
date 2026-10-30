@@ -17,6 +17,7 @@ internal constructor(
     internal val native = Sidebar(Component.text("Grounds"))
     private var viewer: Player? = null
     private var attached = false
+    private var visibilityObserver: AutoCloseable? = null
     private var closed = false
     private var rows = emptyList<GameSidebarRow>()
     private var shown = emptyList<Component>()
@@ -46,6 +47,7 @@ internal constructor(
     @Synchronized
     fun refresh() {
         if (closed) return
+        observeVisibility()
         val ready = fontReady()
         val body = mutableListOf(GameSidebarRow(icon, title, timer))
         if (rows.isNotEmpty() && rows.size < MAX_ROWS)
@@ -85,11 +87,7 @@ internal constructor(
             else if (shown[i] != text) native.updateLineContent(id, text)
         }
         shown = content
-        if (!attached)
-            viewer?.let {
-                native.addViewer(it)
-                attached = true
-            }
+        syncViewer()
     }
 
     private fun line(row: GameSidebarRow, ready: Boolean): Component {
@@ -134,10 +132,34 @@ internal constructor(
             .append(SidebarFontLayout.space(width - SidebarFontLayout.width(text)))
     }
 
+    private fun observeVisibility() {
+        if (visibilityObserver == null)
+            viewer?.let {
+                visibilityObserver = SidebarVisibility.observe(it, Runnable { syncViewer() })
+            }
+    }
+
+    @Synchronized
+    private fun syncViewer() {
+        if (closed) return
+        val player = viewer ?: return
+        val visible = shown.isNotEmpty() && SidebarVisibility.isVisible(player)
+        if (visible && !attached) {
+            native.addViewer(player)
+            attached = true
+        } else if (!visible && attached) {
+            native.removeViewer(player)
+            attached = false
+        }
+    }
+
     @Synchronized
     override fun close() {
         if (closed) return
         closed = true
+        visibilityObserver?.close()
+        visibilityObserver = null
+        attached = false
         viewer?.let { player ->
             native.removeViewer(player)
             if (player.getTag(SidebarReadiness.FRAME) === this)
