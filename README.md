@@ -328,6 +328,7 @@ to the matching local resourcepack fixture. Both separators have seven GUI pixel
 The native body background supplies the entire canvas, including the logo area,
 and reaches the exact viewport edge while respecting native opacity.
 Left corners are rounded; the right edge is square. The text-only fallback
+uses fourteen/fifteen rows to stay outside the graphical canvas signature,
 remains bounded and sends no pack glyphs.
 
 ## Events

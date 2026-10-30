@@ -25,7 +25,8 @@ class BrandedSidebar internal constructor(private val fontReady: () -> Boolean) 
             else SidebarFontLayout.fallback(presentation.serverKind)
         if (native.title != title) native.setTitle(title)
         val matchId = presentation.matchId?.trim()?.takeIf { it.isNotEmpty() }
-        val footerIndex = (if (ready) 10 else 11) + if (matchId != null) 1 else 0
+        // Keep unstyled fallback geometry outside the pack's eleven/twelve-row canvas.
+        val footerIndex = (if (ready) 10 else 13) + if (matchId != null) 1 else 0
         // Removing the optional row also moves the domain and shrinks the native objective.
         val lines =
             MutableList<Component>(footerIndex + 1) {
