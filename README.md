@@ -302,6 +302,35 @@ sidebar.close() // on leave
 Call `setLines` as often as you like: lines keep their ids and only changed lines are
 sent, so nothing flickers. Score numbers are hidden. A game has 12 lines to fill.
 
+## Branded lobby sidebar
+
+`BrandedSidebar.create(player, fontReady)` opts a lobby into the fixed three-section
+frame without changing `GroundsSidebar` or its game/match identifiers. Render a
+`SidebarPresentation(serverKind, sections)` with exactly three `SidebarSection`s;
+`close()` removes the viewer and is safe to repeat.
+The optional `SidebarPresentation.matchId` appears as `#` plus its first eight
+characters directly above the domain; null or blank removes that native row and moves the domain up.
+
+The ready frame has eleven rows, or twelve with a match ID. Confirmed `grounds:sidebar` assets provide the
+full-width rounded header, separators and optional pixel icons on a 110px native
+panel. The callback must reflect a
+successful load of the new font pack, not older chat-font readiness. Without it,
+bounded default-font text and a vanilla-space anchor give a stable 108px panel
+without new PUA characters. Null values show `—`; overlong components are fitted.
+Data fetching, permissions and discovery belong to the consumer.
+
+The branded reference layout uses an optional `SidebarIcon` on each `SidebarSection`
+(`RANK`, `COINS`, `FRIENDS`). The ready presentation keeps eleven/twelve actual rows:
+separators at 0/9, label/value pairs at 1/2, 4/5 and 7/8, optional match ID at
+10, and domain at 10 or 11. The optional `SidebarSection.playerHead` uses a native
+eight-pixel player sprite in place of the rank symbol. Its full-width header and 106px content budget correspond
+to the matching local resourcepack fixture. Both separators have seven GUI pixels of visible padding to their neighbouring objects.
+The native body background supplies the entire canvas, including the logo area,
+and reaches the exact viewport edge while respecting native opacity.
+Left corners are rounded; the right edge is square. The text-only fallback
+uses fourteen/fifteen rows to stay outside the graphical canvas signature,
+remains bounded and sends no pack glyphs.
+
 ## Events
 
 `MinigameEventBus` dispatches synchronously in priority order. `subscribe` returns a
