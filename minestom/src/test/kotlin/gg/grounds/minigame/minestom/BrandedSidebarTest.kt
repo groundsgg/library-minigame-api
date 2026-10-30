@@ -36,10 +36,10 @@ class BrandedSidebarTest {
         (if (c is TextComponent) c.content() else "") + c.children().joinToString("") { text(it) }
 
     @Test
-    fun `three sections keep thirteen rows and stable native line identities`() {
+    fun `three sections keep eleven rows without match and stable native line identities`() {
         val sidebar = BrandedSidebar { true }
         sidebar.render(presentation())
-        assertEquals(13, sidebar.native.lines.size)
+        assertEquals(11, sidebar.native.lines.size)
         val rank = sidebar.native.getLine("grounds-branded-2")!!
         sidebar.render(presentation("Moderator"))
         assertSame(rank, sidebar.native.getLine("grounds-branded-2"))
@@ -56,10 +56,10 @@ class BrandedSidebarTest {
         assertTrue(text(sidebar.native.getLine("grounds-branded-4")!!.content).contains("COINS"))
         assertTrue(text(sidebar.native.getLine("grounds-branded-7")!!.content).contains("FREUNDE"))
         assertTrue(
-            text(sidebar.native.getLine("grounds-branded-12")!!.content).contains("grounds.gg")
+            text(sidebar.native.getLine("grounds-branded-10")!!.content).contains("grounds.gg")
         )
         assertTrue(text(sidebar.native.getLine("grounds-branded-0")!!.content).contains('\uE306'))
-        assertTrue(text(sidebar.native.getLine("grounds-branded-10")!!.content).contains('\uE307'))
+        assertTrue(text(sidebar.native.getLine("grounds-branded-9")!!.content).contains('\uE307'))
     }
 
     @Test
@@ -75,19 +75,51 @@ class BrandedSidebarTest {
     }
 
     @Test
-    fun `optional short match id sits directly above the domain and disappears when cleared`() {
+    fun `optional match row is removed and domain moves up when cleared`() {
         val sidebar = BrandedSidebar { true }
         sidebar.render(presentation().copy(matchId = "3f9a1c2e-1234-1234-1234-123456789012"))
+        assertEquals(12, sidebar.native.lines.size)
         assertTrue(
-            text(sidebar.native.getLine("grounds-branded-11")!!.content).contains("#3f9a1c2e")
+            text(sidebar.native.getLine("grounds-branded-10")!!.content).contains("#3f9a1c2e")
         )
         assertTrue(
-            text(sidebar.native.getLine("grounds-branded-12")!!.content).contains("grounds.gg")
+            text(sidebar.native.getLine("grounds-branded-11")!!.content).contains("grounds.gg")
         )
-        val matchLine = sidebar.native.getLine("grounds-branded-11")!!
+        val rank = sidebar.native.getLine("grounds-branded-2")!!
         sidebar.render(presentation().copy(matchId = "   "))
-        assertSame(matchLine, sidebar.native.getLine("grounds-branded-11"))
-        assertFalse(text(matchLine.content).contains("#"))
+        assertEquals(11, sidebar.native.lines.size)
+        assertEquals(null, sidebar.native.getLine("grounds-branded-11"))
+        assertTrue(
+            text(sidebar.native.getLine("grounds-branded-10")!!.content).contains("grounds.gg")
+        )
+        assertSame(rank, sidebar.native.getLine("grounds-branded-2"))
+        sidebar.render(presentation().copy(matchId = "next"))
+        assertEquals(12, sidebar.native.lines.size)
+        assertTrue(
+            text(sidebar.native.getLine("grounds-branded-11")!!.content).contains("grounds.gg")
+        )
+    }
+
+    @Test
+    fun `native own player head replaces crown without changing the row width`() {
+        val head =
+            net.kyori.adventure.text.`object`.ObjectContents.playerHead(
+                java.util.UUID.fromString("11111111-2222-3333-4444-555555555555")
+            )
+        assertEquals(8, SidebarFontLayout.width(Component.`object`(head)))
+        val base = presentation()
+        val sidebar = BrandedSidebar { true }
+        sidebar.render(
+            base.copy(
+                sections =
+                    base.sections.mapIndexed { i, section ->
+                        if (i == 0) section.copy(playerHead = head) else section
+                    }
+            )
+        )
+        val rank = sidebar.native.getLine("grounds-branded-1")!!.content
+        assertFalse(text(rank).contains('\uE303'))
+        assertEquals(106, SidebarFontLayout.width(rank))
     }
 
     @Test

@@ -1,6 +1,7 @@
 package gg.grounds.minigame.minestom
 
 import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.format.NamedTextColor
 import net.minestom.server.entity.Player
 import net.minestom.server.scoreboard.Sidebar
 
@@ -23,15 +24,16 @@ class BrandedSidebar internal constructor(private val fontReady: () -> Boolean) 
             if (ready) SidebarFontLayout.header(presentation.serverKind)
             else SidebarFontLayout.fallback(presentation.serverKind)
         if (native.title != title) native.setTitle(title)
-        // Stable thirteen-row native geometry, selected by the matching platform shader.
-        // The ready layout uses every row for separators, icon groups and the optional footer.
+        val matchId = presentation.matchId?.trim()?.takeIf { it.isNotEmpty() }
+        val footerIndex = (if (ready) 10 else 11) + if (matchId != null) 1 else 0
+        // Removing the optional row also moves the domain and shrinks the native objective.
         val lines =
-            MutableList<Component>(13) {
+            MutableList<Component>(footerIndex + 1) {
                 if (ready) SidebarFontLayout.space(SidebarFontLayout.WIDTH) else Component.empty()
             }
         if (ready) {
             lines[0] = SidebarFontLayout.separator()
-            lines[10] = SidebarFontLayout.separator(bottom = true)
+            lines[9] = SidebarFontLayout.separator(bottom = true)
         } else lines[0] = Component.text(" ".repeat(SidebarFontLayout.FALLBACK_WIDTH / 4))
         presentation.sections.forEachIndexed { i, section ->
             val index = if (ready) 1 + i * 3 else 1 + i * 4
@@ -50,7 +52,10 @@ class BrandedSidebar internal constructor(private val fontReady: () -> Boolean) 
                             SidebarIcon.FRIENDS -> '\uE305'
                             null -> '\uE301'
                         }
-                    val mark = SidebarFontLayout.glyph(icon).color(section.accent)
+                    val mark =
+                        section.playerHead?.let {
+                            Component.`object`(it).color(NamedTextColor.WHITE)
+                        } ?: SidebarFontLayout.glyph(icon).color(section.accent)
                     Component.empty()
                         .append(SidebarFontLayout.space(6))
                         .append(mark)
@@ -67,17 +72,14 @@ class BrandedSidebar internal constructor(private val fontReady: () -> Boolean) 
             lines[index + 1] =
                 if (ready) SidebarFontLayout.line(value) else SidebarFontLayout.fallback(value)
         }
-        presentation.matchId
-            ?.trim()
-            ?.takeIf { it.isNotEmpty() }
-            ?.let { matchId ->
-                val match = GroundsSidebar.matchIdLine(matchId)
-                lines[11] =
-                    if (ready) SidebarFontLayout.centered(match)
-                    else SidebarFontLayout.fallback(match)
-            }
+        if (matchId != null) {
+            val match = GroundsSidebar.matchIdLine(matchId)
+            lines[footerIndex - 1] =
+                if (ready) SidebarFontLayout.footer(match) else SidebarFontLayout.fallback(match)
+        }
         val footer = Component.text("grounds.gg", GroundsSidebar.TEXT_SECONDARY)
-        lines[12] = if (ready) SidebarFontLayout.centered(footer) else footer
+        lines[footerIndex] = if (ready) SidebarFontLayout.footer(footer) else footer
+        for (index in lines.size until shown.size) native.removeLine("grounds-branded-$index")
         lines.forEachIndexed { index, content ->
             val id = "grounds-branded-$index"
             if (index >= shown.size)

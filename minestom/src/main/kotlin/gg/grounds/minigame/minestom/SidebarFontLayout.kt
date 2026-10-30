@@ -3,9 +3,11 @@ package gg.grounds.minigame.minestom
 import java.text.Normalizer
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.ObjectComponent
 import net.kyori.adventure.text.TextComponent
 import net.kyori.adventure.text.format.NamedTextColor
 import net.kyori.adventure.text.format.TextDecoration
+import net.kyori.adventure.text.`object`.PlayerHeadObjectContents
 
 /** Advances shared with grounds:sidebar/tab; unsupported components use a bounded text fallback. */
 internal object SidebarFontLayout {
@@ -15,6 +17,7 @@ internal object SidebarFontLayout {
         104 // 26 vanilla spaces; no pack-specific glyphs before confirmation.
     private const val ELLIPSIS_ADVANCE = 8
     val FONT: Key = Key.key("grounds", "sidebar")
+    private val FOOTER = Key.key("grounds", "sidebar_footer")
     private val DEFAULT = Key.key("minecraft", "default")
 
     fun space(pixels: Int): Component {
@@ -41,6 +44,10 @@ internal object SidebarFontLayout {
         measure(component, DEFAULT, false) ?: error("Unknown font or component")
 
     private fun measure(component: Component, inheritedFont: Key, inheritedBold: Boolean): Int? {
+        if (component is ObjectComponent && component.contents() is PlayerHeadObjectContents) {
+            return 8 +
+                component.children().sumOf { measure(it, inheritedFont, false) ?: return null }
+        }
         val text = component as? TextComponent ?: return null
         val font = text.font() ?: inheritedFont
         val bold =
@@ -86,7 +93,8 @@ internal object SidebarFontLayout {
                 else -> null
             }
         }
-        if (font != DEFAULT && font.asString() != "grounds:tab_labels") return null
+        if (font != DEFAULT && font != FOOTER && font.asString() != "grounds:tab_labels")
+            return null
         if (ch == '—') return 9
         if (ch == '…') return ELLIPSIS_ADVANCE
         val ascii = Normalizer.normalize(ch.toString(), Normalizer.Form.NFD).first()
@@ -173,6 +181,11 @@ internal object SidebarFontLayout {
         val w = width(fitted)
         val left = (WIDTH - w) / 2
         return Component.empty().append(space(left)).append(fitted).append(space(WIDTH - left - w))
+    }
+
+    fun footer(value: Component): Component {
+        fun shifted(c: Component): Component = c.font(FOOTER).children(c.children().map(::shifted))
+        return centered(shifted(value))
     }
 
     fun separator(bottom: Boolean = false): Component =

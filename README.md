@@ -309,9 +309,9 @@ frame without changing `GroundsSidebar` or its game/match identifiers. Render a
 `SidebarPresentation(serverKind, sections)` with exactly three `SidebarSection`s;
 `close()` removes the viewer and is safe to repeat.
 The optional `SidebarPresentation.matchId` appears as `#` plus its first eight
-characters directly above the domain; null or blank leaves that reserved row empty.
+characters directly above the domain; null or blank removes that native row and moves the domain up.
 
-The frame has thirteen stable rows. Confirmed `grounds:sidebar` assets provide the
+The ready frame has eleven rows, or twelve with a match ID. Confirmed `grounds:sidebar` assets provide the
 full-width rounded header, separators and optional pixel icons on a 110px native
 panel. The callback must reflect a
 successful load of the new font pack, not older chat-font readiness. Without it,
@@ -320,10 +320,13 @@ without new PUA characters. Null values show `—`; overlong components are fitt
 Data fetching, permissions and discovery belong to the consumer.
 
 The branded reference layout uses an optional `SidebarIcon` on each `SidebarSection`
-(`RANK`, `COINS`, `FRIENDS`). The ready presentation keeps thirteen stable rows:
-separators at 0/10, label/value pairs at 1/2, 4/5 and 7/8, optional match ID at
-11, and domain at 12. Its full-width header and 106px content budget correspond
-to the matching local resourcepack fixture. The information block has seven GUI pixels of visible padding to each separator.
+(`RANK`, `COINS`, `FRIENDS`). The ready presentation keeps eleven/twelve actual rows:
+separators at 0/9, label/value pairs at 1/2, 4/5 and 7/8, optional match ID at
+10, and domain at 10 or 11. The optional `SidebarSection.playerHead` uses a native
+eight-pixel player sprite in place of the rank symbol. Its full-width header and 106px content budget correspond
+to the matching local resourcepack fixture. Both separators have seven GUI pixels of visible padding to their neighbouring objects.
+The native body background supplies the entire canvas, including the logo area,
+and reaches the exact viewport edge while respecting native opacity.
 Left corners are rounded; the right edge is square. The text-only fallback
 remains bounded and sends no pack glyphs.
 

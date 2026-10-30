@@ -2,6 +2,7 @@ package gg.grounds.minigame.minestom
 
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.format.TextColor
+import net.kyori.adventure.text.`object`.PlayerHeadObjectContents
 
 enum class SidebarIcon {
     RANK,
@@ -17,6 +18,7 @@ constructor(
     val value: Component?,
     val accent: TextColor,
     val icon: SidebarIcon? = null,
+    val playerHead: PlayerHeadObjectContents? = null,
 )
 
 /** The branded lobby frame deliberately has no player-name field. */
