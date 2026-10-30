@@ -56,12 +56,15 @@ class BrandedSidebar internal constructor(private val fontReady: () -> Boolean) 
                         section.playerHead?.let {
                             Component.`object`(it).color(NamedTextColor.WHITE)
                         } ?: SidebarFontLayout.glyph(icon).color(section.accent)
+                    val iconInset = if (section.playerHead != null) 7 else 6
                     Component.empty()
-                        .append(SidebarFontLayout.space(6))
+                        .append(SidebarFontLayout.space(iconInset))
                         .append(mark)
                         .append(
                             SidebarFontLayout.space(
-                                SidebarFontLayout.TEXT_INSET - 6 - SidebarFontLayout.width(mark)
+                                SidebarFontLayout.TEXT_INSET -
+                                    iconInset -
+                                    SidebarFontLayout.width(mark)
                             )
                         )
                         .append(fitted)
