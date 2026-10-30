@@ -1,3 +1,5 @@
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
 plugins { id("gg.grounds.base-conventions") version "0.3.2" }
 
 allprojects {
@@ -13,14 +15,17 @@ subprojects {
 
         configure<PublishingExtension> {
             repositories {
-                maven {
-                    name = "GitHubPackages"
-                    url = uri("https://maven.pkg.github.com/groundsgg/${rootProject.name}")
-                    credentials {
-                        username = System.getenv("GITHUB_ACTOR")
-                        password = System.getenv("GITHUB_TOKEN")
+                val target = uri("https://maven.pkg.github.com/groundsgg/${rootProject.name}")
+                // Kotlin conventions already register this immutable upload target.
+                if (withType<MavenArtifactRepository>().none { it.url == target })
+                    maven {
+                        name = "GitHubPackages"
+                        url = uri("https://maven.pkg.github.com/groundsgg/${rootProject.name}")
+                        credentials {
+                            username = System.getenv("GITHUB_ACTOR")
+                            password = System.getenv("GITHUB_TOKEN")
+                        }
                     }
-                }
             }
 
             if (publications.findByName("java") == null) {
