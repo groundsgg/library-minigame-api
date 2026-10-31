@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 (2026-10-31)
+
+- Support effective per-player sidebar language and immediate same-frame updates without changing the real client language.
+
 ## 0.5.0 (2026-10-30)
 
 - Respect saved per-player scoreboard visibility in lobby/game frames, preserving current content and connection ownership.

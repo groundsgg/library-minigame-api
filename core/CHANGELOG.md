@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 (2026-10-31)
+
+- Keep component versions aligned with the Minestom live sidebar language release.
+
 ## 0.5.0 (2026-10-30)
 
 - Keep component versions aligned with the Minestom scoreboard visibility release.
