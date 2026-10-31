@@ -9,6 +9,7 @@ import net.minestom.server.event.Event
 import net.minestom.server.event.EventNode
 import net.minestom.server.event.player.PlayerDisconnectEvent
 import net.minestom.server.event.player.PlayerPluginMessageEvent
+import net.minestom.server.event.player.PlayerSettingsChangeEvent
 import net.minestom.server.tag.Tag
 
 /** One receiver per host, installed before the first player configuration packet. */
@@ -26,6 +27,10 @@ internal object SidebarReadiness {
             val events = EventNode.all("grounds.game-sidebar-readiness")
             events.addListener(PlayerPluginMessageEvent::class.java) { event ->
                 if (event.identifier == CHANNEL) accept(event.player, event.message)
+            }
+            events.addListener(PlayerSettingsChangeEvent::class.java) { event ->
+                MinecraftServer.getSchedulerManager()
+                    .scheduleNextTick(Runnable { SidebarLocale.refresh(event.player) })
             }
             events.addListener(PlayerDisconnectEvent::class.java) { event ->
                 event.player.getTag(FRAME)?.close()

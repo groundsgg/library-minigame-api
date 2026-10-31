@@ -18,6 +18,8 @@ internal constructor(
     private var viewer: Player? = null
     private var attached = false
     private var visibilityObserver: AutoCloseable? = null
+    private var localeObserver: AutoCloseable? = null
+    private var localeChanged: Runnable? = null
     private var closed = false
     private var rows = emptyList<GameSidebarRow>()
     private var shown = emptyList<Component>()
@@ -41,6 +43,21 @@ internal constructor(
         if (closed) return
         require(value.size <= MAX_ROWS) { "Game sidebar holds at most $MAX_ROWS information rows" }
         rows = value.toList()
+        refresh()
+    }
+
+    /**
+     * Rebuild game-owned literal labels from their translations when the effective locale changes.
+     */
+    @Synchronized
+    fun onLocaleChange(redraw: Runnable) {
+        if (!closed) localeChanged = redraw
+    }
+
+    @Synchronized
+    private fun refreshLocale() {
+        if (closed) return
+        localeChanged?.run()
         refresh()
     }
 
@@ -137,6 +154,8 @@ internal constructor(
             viewer?.let {
                 visibilityObserver = SidebarVisibility.observe(it, Runnable { syncViewer() })
             }
+        if (localeObserver == null)
+            viewer?.let { localeObserver = SidebarLocale.observe(it, Runnable { refreshLocale() }) }
     }
 
     @Synchronized
@@ -159,6 +178,9 @@ internal constructor(
         closed = true
         visibilityObserver?.close()
         visibilityObserver = null
+        localeObserver?.close()
+        localeObserver = null
+        localeChanged = null
         attached = false
         viewer?.let { player ->
             native.removeViewer(player)
@@ -182,7 +204,7 @@ internal constructor(
                     title,
                     icon,
                     { player.getTag(SidebarReadiness.READY) == true },
-                    { player.locale ?: Locale.ENGLISH },
+                    { SidebarLocale.localeOf(player) },
                 )
                 .also {
                     it.viewer = player
