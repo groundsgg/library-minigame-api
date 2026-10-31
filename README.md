@@ -354,3 +354,19 @@ eventBus.on<ShopPurchaseEvent> { event ->
 ./gradlew build
 ./gradlew spotlessApply   # formatting is enforced by the build
 ```
+
+## Live sidebar language
+
+`SidebarLocale.localeOf(player)` selects the committed server preference before the
+client language. Apply saved tags with `SidebarLocale.set(player, tag)` on the host
+scheduler; null or blank follows the real client language without changing
+`Player.locale`. The settings module loads preferences and refreshes them through
+network-wide invalidations. `SidebarLocale.observe(player, redraw)` returns a
+subscription that must be closed when its connection or module stops.
+
+Game frames resolve translatable rows in that locale automatically. Games that
+supply already-rendered labels must register `frame.onLocaleChange(Runnable { ... })`
+to rebuild those labels from their existing translations. The callback updates the
+same frame, including while hidden. `GameSidebar.install()` handles client-language
+changes; saved preferences are applied by the settings module. Close frames normally
+to release both visibility and language observers.
