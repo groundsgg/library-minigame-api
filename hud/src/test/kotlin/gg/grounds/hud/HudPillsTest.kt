@@ -11,15 +11,15 @@ import net.kyori.adventure.text.format.TextDecoration
 class HudPillsTest {
     @Test
     fun `explicit text spaces preserve the sand separator and exact single surface width`() {
-        val pill = HudPill(listOf(HudRun("abc", 0xF3F0EA), HudRun(" · ", 0xC1B9AA), HudRun("example.gg", 0xE7B84B, true)), runGap = 0)
-        assertEquals(96, HudPills.width(pill))
+        val pill = HudPill(listOf(HudRun("abc", 0xF3F0EA), HudRun(" • ", 0xC1B9AA), HudRun("example.gg", 0xE7B84B, true)), runGap = 0)
+        assertEquals(97, HudPills.width(pill))
         val component = HudPills.renderPill(pill)
         val raw = text(component)
         assertEquals(1, raw.count { it == '\uE200' })
         assertEquals(1, raw.count { it == '\uE202' })
-        assertTrue(raw.contains("abc · example.gg"))
+        assertTrue(raw.contains("abc • example.gg"))
         fun nodes(c: Component): List<Component> = listOf(c) + c.children().flatMap(::nodes)
-        val separator = nodes(component).filterIsInstance<TextComponent>().single { it.content() == " · " }
+        val separator = nodes(component).filterIsInstance<TextComponent>().single { it.content() == " • " }
         assertEquals(0xC1B9AA, separator.color()?.value())
         assertEquals(TextDecoration.State.FALSE, separator.decoration(TextDecoration.BOLD))
     }
@@ -65,6 +65,7 @@ class HudPillsTest {
         assertEquals(2, HudMetrics.advance('i'.code, false))
         assertEquals(3, HudMetrics.advance('i'.code, true))
         assertEquals(6, HudMetrics.advance('ü'.code, false))
+        assertEquals(3, HudMetrics.advance('•'.code, false))
         assertNull(HudMetrics.advance(0x1F680, false))
     }
 }
