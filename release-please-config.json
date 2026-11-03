@@ -11,7 +11,8 @@
       "components": [
         "core",
         "paper",
-        "minestom"
+        "minestom",
+        "hud"
       ]
     }
   ],
@@ -24,6 +25,9 @@
     },
     "minestom": {
       "package-name": "minestom"
+    },
+    "hud": {
+      "package-name": "hud"
     }
   }
 }

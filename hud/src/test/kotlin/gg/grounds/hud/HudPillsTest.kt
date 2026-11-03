@@ -10,22 +10,33 @@ import net.kyori.adventure.text.format.TextDecoration
 
 class HudPillsTest {
     private fun text(component: Component): String =
-        (if (component is TextComponent) component.content() else "") + component.children().joinToString("") { text(it) }
+        (if (component is TextComponent) component.content() else "") +
+            component.children().joinToString("") { text(it) }
 
-    @Test fun `one background contains white caption and gold bold address`() {
-        val component = HudPills.render(listOf(HudPill(listOf(HudRun("abc", 0xF3F0EA), HudRun("example.gg", 0xE7B84B, true)))))
+    @Test
+    fun `one background contains white caption and gold bold address`() {
+        val component =
+            HudPills.render(
+                listOf(
+                    HudPill(listOf(HudRun("abc", 0xF3F0EA), HudRun("example.gg", 0xE7B84B, true)))
+                )
+            )
         val raw = text(component)
         assertEquals(1, raw.count { it == '\uE200' })
         assertEquals(1, raw.count { it == '\uE202' })
         assertTrue(raw.contains("abc"))
         assertTrue(raw.contains("example.gg"))
         fun runs(c: Component): List<Component> = listOf(c) + c.children().flatMap(::runs)
-        val address = runs(component).filterIsInstance<TextComponent>().single { it.content() == "example.gg" }
+        val address =
+            runs(component).filterIsInstance<TextComponent>().single {
+                it.content() == "example.gg"
+            }
         assertEquals(0xE7B84B, address.color()?.value())
         assertEquals(TextDecoration.State.TRUE, address.decoration(TextDecoration.BOLD))
     }
 
-    @Test fun `two announcements have two backgrounds`() {
+    @Test
+    fun `two announcements have two backgrounds`() {
         val pill = HudPill(listOf(HudRun("abc", 0xF3F0EA)))
         val component = HudPills.render(listOf(pill, pill))
         assertEquals(2, text(component).count { it == '\uE200' })
@@ -34,7 +45,8 @@ class HudPillsTest {
         assertEquals(23, HudPills.width(pill))
     }
 
-    @Test fun `metrics are loaded from packaged resource and reject unknown glyphs`() {
+    @Test
+    fun `metrics are loaded from packaged resource and reject unknown glyphs`() {
         assertEquals(2, HudMetrics.advance('i'.code, false))
         assertEquals(3, HudMetrics.advance('i'.code, true))
         assertEquals(6, HudMetrics.advance('ü'.code, false))

@@ -3,9 +3,7 @@ package gg.grounds.minigame.minestom
 import net.kyori.adventure.bossbar.BossBar
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.ShadowColor
 import net.kyori.adventure.text.format.TextColor
-import net.kyori.adventure.text.format.TextDecoration
 import net.minestom.server.entity.Player
 
 /**
@@ -108,7 +106,9 @@ class GroundsBossBar internal constructor(segments: List<Segment>) {
          */
         internal fun pill(segment: Segment): Component =
             gg.grounds.hud.HudPills.renderPill(
-                gg.grounds.hud.HudPill(listOf(gg.grounds.hud.HudRun(segment.text, segment.color.value(), segment.bold))),
+                gg.grounds.hud.HudPill(
+                    listOf(gg.grounds.hud.HudRun(segment.text, segment.color.value(), segment.bold))
+                ),
                 DefaultFontAdvances.width(segment.text, segment.bold),
             )
 
