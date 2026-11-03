@@ -3,9 +3,7 @@ package gg.grounds.minigame.minestom
 import net.kyori.adventure.bossbar.BossBar
 import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
-import net.kyori.adventure.text.format.ShadowColor
 import net.kyori.adventure.text.format.TextColor
-import net.kyori.adventure.text.format.TextDecoration
 import net.minestom.server.entity.Player
 
 /**
@@ -106,36 +104,18 @@ class GroundsBossBar internal constructor(segments: List<Segment>) {
          * Every bitmap glyph advances its width plus 1 px, so each slice is followed by a -1 space
          * to butt it against the next; then the cursor steps back over the pill to draw the text.
          */
-        internal fun pill(segment: Segment): Component {
-            val width = pillWidth(segment)
-            val gap = space(-1)
-            val slices = buildString {
-                append(PILL_LEFT).append(gap)
-                repeat(width - 2 * CAP_PX) { append(PILL_MIDDLE).append(gap) }
-                append(PILL_RIGHT).append(gap)
-            }
-            val textWidth = DefaultFontAdvances.width(segment.text, segment.bold)
-            return Component.textOfChildren(
-                Component.text(slices, STONE_DEEP).font(FONT).shadowColor(ShadowColor.none()),
-                Component.text(space(PADDING - width)).font(FONT),
-                Component.text(segment.text, segment.color)
-                    .decoration(TextDecoration.BOLD, segment.bold),
-                Component.text(space(width - PADDING - textWidth)).font(FONT),
+        internal fun pill(segment: Segment): Component =
+            gg.grounds.hud.HudPills.renderPill(
+                gg.grounds.hud.HudPill(
+                    listOf(gg.grounds.hud.HudRun(segment.text, segment.color.value(), segment.bold))
+                ),
+                DefaultFontAdvances.width(segment.text, segment.bold),
             )
-        }
 
         /**
          * The `grounds:hud` space glyphs that move the cursor [px] pixels, negative to the left:
          * `U+E210 + 2i` advances 2^i px and `U+E211 + 2i` advances -2^i px, for i in 0..10.
          */
-        internal fun space(px: Int): String {
-            require(px in -2047..2047) { "offset $px is outside the hud font's space ladder" }
-            val magnitude = if (px < 0) -px else px
-            return buildString {
-                (10 downTo 0)
-                    .filter { magnitude and (1 shl it) != 0 }
-                    .forEach { appendCodePoint(0xE210 + 2 * it + if (px < 0) 1 else 0) }
-            }
-        }
+        internal fun space(px: Int): String = gg.grounds.hud.HudPills.space(px)
     }
 }

@@ -7,6 +7,7 @@ tasks.named<Jar>("jar") { enabled = true }
 
 dependencies {
     api(project(":core"))
+    implementation(project(":hud"))
 
     testImplementation(kotlin("test"))
     // Minestom is compileOnly via the convention, so the test source set needs it
