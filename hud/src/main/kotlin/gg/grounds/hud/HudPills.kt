@@ -8,7 +8,11 @@ import net.kyori.adventure.text.format.TextDecoration
 
 data class HudRun(val text: String, val rgb: Int, val bold: Boolean = false)
 
-data class HudPill(val runs: List<HudRun>)
+/** Inter-run spacing in logical pixels; use zero when runs contain their own spaces. */
+data class HudPill @JvmOverloads constructor(
+    val runs: List<HudRun>,
+    val runGap: Int = HudMetrics.layout("runGap"),
+)
 
 /** Pure component composition, usable on Velocity and backends without a Minestom dependency. */
 object HudPills {
@@ -18,7 +22,7 @@ object HudPills {
 
     private fun textWidth(pill: HudPill): Int =
         pill.runs.sumOf { HudMetrics.width(it.text, it.bold) } +
-            maxOf(0, pill.runs.size - 1) * HudMetrics.layout("runGap")
+            maxOf(0, pill.runs.size - 1) * pill.runGap
 
     fun width(pill: HudPill): Int = maxOf(0, textWidth(pill) - 1) + 2 * PADDING
 
@@ -55,7 +59,7 @@ object HudPills {
                             .decoration(TextDecoration.UNDERLINED, false)
                             .decoration(TextDecoration.STRIKETHROUGH, false)
                 if (i == 0) listOf(styled)
-                else listOf(Component.text(space(HudMetrics.layout("runGap"))).font(font), styled)
+                else listOf(Component.text(space(pill.runGap)).font(font), styled)
             }
         val text =
             if (runs.size == 1) runs.single() else Component.textOfChildren(*runs.toTypedArray())
