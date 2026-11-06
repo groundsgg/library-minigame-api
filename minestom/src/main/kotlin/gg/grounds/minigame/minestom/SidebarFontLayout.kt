@@ -112,7 +112,10 @@ internal object SidebarFontLayout {
             'î',
             'ï' -> return 4
         }
-        val ascii = Normalizer.normalize(ch.toString(), Normalizer.Form.NFD).first()
+        // Printable ASCII is already normalized; avoid loading ICU for the first sidebar.
+        val ascii =
+            if (ch in ' '..'~') ch
+            else Normalizer.normalize(ch.toString(), Normalizer.Form.NFD).first()
         if (ascii !in ' '..'~') return null
         if (font.asString() == "grounds:tab_labels")
             return when (ascii) {

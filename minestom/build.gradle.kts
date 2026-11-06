@@ -14,3 +14,7 @@ dependencies {
     // explicitly to construct a standalone Scheduler.
     testImplementation("net.minestom:minestom:2026.06.05-26.1.2")
 }
+
+tasks.test {
+    systemProperty("grounds.test.runtimeClasspath", sourceSets.test.get().runtimeClasspath.asPath)
+}
