@@ -7,10 +7,11 @@ tasks.named<Jar>("jar") { enabled = true }
 
 dependencies {
     api(project(":core"))
+    compileOnly("net.minestom:minestom:2026.12.17a-26.4.1")
     implementation(project(":hud"))
 
     testImplementation(kotlin("test"))
     // Minestom is compileOnly via the convention, so the test source set needs it
     // explicitly to construct a standalone Scheduler.
-    testImplementation("net.minestom:minestom:2026.06.05-26.1.2")
+    testImplementation("net.minestom:minestom:2026.12.17a-26.4.1")
 }
