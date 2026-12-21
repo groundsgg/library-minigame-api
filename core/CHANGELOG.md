@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/groundsgg/library-minigame-api/compare/core@v0.6.0...core@v0.7.0) (2026-12-21)
+
+
+### Miscellaneous Chores
+
+* **core:** Synchronize library-minigame-api versions
+
 ## 0.6.0 (2026-10-31)
 
 - Keep component versions aligned with the Minestom live sidebar language release.
